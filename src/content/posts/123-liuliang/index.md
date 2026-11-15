@@ -1,8 +1,8 @@
-﻿---
+---
 title: '123云盘-下载工具'
 date: 2024-09-30T00:00:00.000Z
 summary: '绕开流量限制，解决123云盘自用流量不足'
-cover: 'https://view.lixingyong.com/images/2024/08/25/zme9dg.png'
+cover: '/image/pages/zme9dg.webp'
 category: '电脑软件'
 tags: ['123网盘', '工具']
 draft: false

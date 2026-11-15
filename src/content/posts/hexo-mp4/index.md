@@ -2,7 +2,7 @@
 title: 'Hexo-添加音乐与视频'
 date: 2024-09-01T00:00:00.000Z
 summary: '为Hexo-添加音乐与视频'
-cover: 'https://view.lixingyong.com/images/2024/08/25/wallhaven-7p7yoe.png'
+cover: '/image/pages/wallhaven-7p7yoe.webp'
 category: '技术分享'
 tags: ['hexo', '实用']
 draft: false

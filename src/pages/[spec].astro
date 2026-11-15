@@ -10,7 +10,7 @@ import MarkdownWrapper from '@/components/MarkdownWrapper.astro'
 
 import ProjectList from '@/components/ProjectList.astro'
 import ToolList from '@/components/ToolList.astro'
-import { ReadingProgress } from '@/components/post/ReadingProgress'
+import ReadingProgress from '@/components/post/ReadingProgress.astro'
 import { PostToc } from '@/components/post/PostToc'
 import { Comments } from '@/components/comment'
 
@@ -87,7 +87,7 @@ const isMdContentEmpty = md.body.trim().length === 0
             <SectionBlock title="目录">
               <PostToc headings={headings} client:idle />
               <hr class="my-2 border-primary max-w-[100px]" />
-              <ReadingProgress client:idle />
+              <ReadingProgress />
             </SectionBlock>
           </aside>
         </div>

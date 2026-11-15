@@ -2,7 +2,7 @@
 title: 'Classlsand-班级课程表'
 date: 2024-09-08T00:00:00.000Z
 summary: '这是一款可以添加学习课程表的软件'
-cover: 'https://view.lixingyong.com/images/2024/08/25/y8v6ox.jpeg'
+cover: '/image/pages/y8v6ox.webp'
 category: '电脑软件'
 tags: ['班级']
 draft: false

@@ -2,7 +2,7 @@
 import { ThemeSwitch } from './ThemeSwitch'
 import { author, footer } from '@/config.json'
 import { getAllPostsWordCount } from '@/utils/content'
-import { RunningDays } from './RunningDays'
+import RunningDays from './RunningDays.astro'
 import SiteVisitors from './SiteVisitors.astro'
 import Link from './Link.astro'
 
@@ -15,7 +15,9 @@ const wordCount = await getAllPostsWordCount()
 const wordCountStr = (wordCount / 1000).toFixed(1) + 'k'
 ---
 
-<footer class="relative z-1 py-8 px-4 md:px-8 border-t border-primary text-secondary text-sm bg-primary/70">
+<footer
+  class="relative z-1 py-8 px-4 md:px-8 border-t border-primary text-secondary text-sm bg-primary/70"
+>
   <div class="text-center space-y-2">
     <div>
       Powered by
@@ -35,7 +37,7 @@ const wordCountStr = (wordCount / 1000).toFixed(1) + 'k'
       </Link>
     </div>
     <div>
-      <RunningDays client:only="react" />
+      <RunningDays />
       <span class="select-none opacity-50">|</span>
       <span>共嘚嘚了 {wordCountStr} 字</span>
       <span class="select-none opacity-50">|</span>

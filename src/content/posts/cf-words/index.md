@@ -2,7 +2,7 @@
 title: 'Cloudflare上有趣的项目'
 date: 2024-08-31T00:00:00.000Z
 summary: 'Cloudflare上有趣的项目'
-cover: 'https://view.lixingyong.com/images/2024/08/25/v92r2m.jpeg'
+cover: '/image/pages/v92r2m.webp'
 category: '技术分享'
 tags: ['Cloudflare', '部署', '分享']
 draft: false

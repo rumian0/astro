@@ -1,6 +1,6 @@
 ---
 // ============================================================================
-// HomeCover.astro —— 首页「随机文章头图背景」+ 全局悬浮「推荐文章」胶囊
+// HomeCover.astro —— 全站「随机文章头图背景」+ 首页「推荐文章」胶囊
 //
 // 定位（本轮重做）：
 //   组件挂在 Layout.astro 的 <slot /> 之后 —— 也就是 Swup 只替换 <main>，
@@ -11,15 +11,22 @@
 //   这样祖先上的 transform / contain / overflow（Swup 过渡会加 transform）
 //   都不会把它变成“页面内元素”，滚动时恒定不动。
 //
-// 只在首页显示：
+// 背景（本轮改为全站统一）：
+//   原来只有首页用「随机文章头图」，其余页面走 webp.mingcy.cn 随机壁纸接口。
+//   现在【所有页面】统一从 /home-covers.json 随机挑一篇文章封面当背景，
+//   彻底不再请求 webp.mingcy.cn。写入 :root 的 --random-bg-url 后加 .bg-ready，
+//   .site-wallpaper::before / .bg-shared-media::after 两处 0.9s 同步淡入。
+//   未加载完成 = 纯色占位（--random-bg-url: none + opacity:0 → 露元素底色）。
+//
+// 胶囊只在首页显示：
 //   - 标记 hidden 默认隐藏，脚本判定 pathname === '/' 才显示；
 //   - Swup 导航（swup:page:view / astro:page-load）时重新判定，进/出首页自动切换；
 //   - 脚本带 data-swup-ignore-script + 幂等守卫，Swup 不会重复执行。
 //
 // 随机轮换（沿用上一轮已验证的机制，改为端点取候选）：
 //   localStorage['mcy-home-rotate-v1'] = { v:1, current, next }
-//   整页加载到首页 → 用上次的 next 当当前，再抽下一篇并预取；
-//   同一文档内 Swup 返回首页 → 复用 window.__mcyHomePick，不轮换、不重复预取。
+//   整页加载 → 用上次的 next 当当前，再抽下一篇并预取；
+//   同一文档内 Swup 切页 → 复用 window.__mcyHomePick，不轮换、不重复预取。
 // ============================================================================
 ---
 
@@ -62,7 +69,6 @@
     window.__mcyHomeFloatBound = true
 
     var KEY = 'mcy-home-rotate-v1'
-    var FALLBACK = 'https://webp.mingcy.cn?v=' + Date.now()
     var pill = document.querySelector('[data-home-recommend]')
     var link = document.querySelector('[data-home-recommend-link]')
     var docEl = document.documentElement
@@ -178,39 +184,36 @@
       else setTimeout(run, 1500)
     }
 
-    function bootHome() {
-      showPill()
+    // 全站通用：拉候选列表 + 应用背景（首页额外显示胶囊、轮换、预取下一张）
+    function boot() {
+      if (isHome()) showPill()
+      else hidePill()
       // 背景图已应用过（同一文档内重复调用）：不再重新抽签，避免胶囊文字与背景对不上
       if (settled) return
       // 省流模式不拉大图，保持纯色
       var conn = navigator.connection
       if (conn && conn.saveData) return
-      // 延后到「所有内容加载完毕」之后再拉文章头图（大图），先让正文/字体/脚本跑完。
+      // 延后到「所有内容加载完毕」之后再拉背景大图，先让正文/字体/脚本跑完。
       // 加载前页面是 :root 的 --random-bg-url: none + 纯色底，即默认背景。
       if (document.readyState === 'complete') {
-        whenIdle(bootHomeNow)
+        whenIdle(bootNow)
       } else if (!bootPending) {
         bootPending = true
         window.addEventListener(
           'load',
           function () {
             bootPending = false
-            whenIdle(bootHomeNow)
+            whenIdle(bootNow)
           },
           { once: true },
         )
       }
     }
 
-    function bootHomeNow() {
+    function bootNow() {
       fetchList().then(function () {
-        if (!isHome()) return // 等待期间已经离开首页
-        if (!list.length) {
-          load(FALLBACK, function (ok) {
-            if (ok !== false) applyBg(FALLBACK)
-          })
-          return
-        }
+        // 候选为空（端点缺失 / 全部文章无封面）：保持纯色占位，不回退任何远程随机图接口
+        if (!list.length) return
 
         var cur = null
         var nxt = null
@@ -218,7 +221,7 @@
         var state = readState()
 
         if (window.__mcyHomePick) {
-          // 同一文档内（Swup 回到首页）：复用，不轮换
+          // 同一文档内（Swup 切页）：复用，不轮换
           cur = find(window.__mcyHomePick.cover) || window.__mcyHomePick
         } else if (shouldAdvance && state && state.next && find(state.next.cover)) {
           cur = find(state.next.cover)
@@ -242,12 +245,8 @@
         setPill(cur)
 
         load(cur.cover, function (ok) {
-          if (ok === false) {
-            load(FALLBACK, function (ok2) {
-              if (ok2 !== false) applyBg(FALLBACK)
-            })
-            return
-          }
+          // 加载失败：保持纯色占位，不强行换别的图（避免连续失败时的抖动）
+          if (ok === false) return
           applyBg(cur.cover)
         })
 
@@ -256,14 +255,13 @@
     }
 
     function sync() {
-      if (isHome()) bootHome()
-      else hidePill()
+      boot()
     }
 
     // 首次（脚本在 body 末尾，DOM 已就绪）
     sync()
 
-    // Swup / Astro 切页后重新判定「是不是首页」
+    // Swup / Astro 切页后重新判定「是不是首页」（背景已在首次加载应用，不再重复抽签）
     document.addEventListener('swup:page:view', function () {
       setTimeout(sync, 60)
     })

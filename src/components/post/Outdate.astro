@@ -1,0 +1,46 @@
+---
+import { getDiffInDays, getFormattedDateWithOptionalTime } from '@/utils/date'
+
+interface Props {
+  lastMod: Date
+}
+
+const { lastMod } = Astro.props
+
+// 原实现是 client:idle 的 React island：为了「最后修改超过 30 天才显示」这一个判断，
+// 要下载 React + framer-motion 并在水合后淡入。现在构建期就判定好，
+// 该显示的直接输出 HTML，淡入用纯 CSS 动画（观感与 framer-motion 的 opacity 0→1 一致）。
+const show = getDiffInDays(lastMod) > 30
+---
+
+{
+  show && (
+    <div class="outdate-card flex justify-center text-sm p-4 rounded-lg bg-amber-300/10 border border-amber-300">
+      <span>
+        这篇文章最后修改于 {getFormattedDateWithOptionalTime(lastMod)}
+        ，部分内容可能已经不适用，如有疑问可联系作者。
+      </span>
+    </div>
+  )
+}
+
+<style>
+  .outdate-card {
+    animation: outdate-fade-in 0.3s ease forwards;
+  }
+
+  @keyframes outdate-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .outdate-card {
+      animation: none;
+    }
+  }
+</style>

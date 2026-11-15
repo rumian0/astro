@@ -2,7 +2,7 @@
 title: '所有应用广告通杀！！'
 date: 2024-08-04T00:00:00.000Z
 summary: '使用MT管理器和LibChecher软件去除广告。'
-cover: 'https://view.lixingyong.com/images/2024/08/25/lq7vvr.png'
+cover: '/image/pages/lq7vvr.webp'
 category: '安卓应用'
 tags: ['工具', '广告']
 draft: false

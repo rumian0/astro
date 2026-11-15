@@ -2,7 +2,7 @@
 title: '吾爱破解！鼠标录制酷！'
 date: 2024-08-03T00:00:00.000Z
 summary: '它是一款鼠标键盘操作录制软件'
-cover: 'https://view.lixingyong.com/images/2024/08/25/v92r2m.jpeg'
+cover: '/image/pages/v92r2m.webp'
 category: '电脑软件'
 tags: ['工具']
 draft: false

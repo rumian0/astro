@@ -454,6 +454,21 @@ html[data-theme='dark'] .site-wallpaper::after {
     box-shadow 0.16s ease;
 }
 
+/* ─── 文章卡片封面：严格等比，宽度决定高度 ───
+   原来用 `aspect-[21/9] max-h-[220px]`：max-height 一旦生效就把 21:9 压成 3.5:1，
+   卡片越宽裁切越狠、不同宽度下裁切位置漂移（「显示不全」的根源）。
+   现在只留 aspect-ratio，高度完全由宽度派生 → 任何设备都严格 21:9、永远铺满、裁切点一致。
+   移动端在 @media (max-width: 768px) 里覆盖为更扁的 3:1（见文件末尾）。 */
+.card-cover {
+  aspect-ratio: 21 / 9;
+  position: relative;
+}
+
+.card-cover > img {
+  position: absolute;
+  inset: 0;
+}
+
 /* ─── Scroll performance: 滚动时临时降级毛玻璃 ───
    backdrop-filter 在滚动时需要为每帧重算背景模糊，是滚动卡顿/掉帧的主因。
    滚动期间统一移除（玻璃退化为半透明纯色），滚动停止 120ms 后自动恢复。 */
@@ -653,8 +668,10 @@ body.is-scrolling .comment-block {
     transform: none !important;
   }
 
-  .card-cover-mobile-hidden {
-    display: none;
+  /* 移动端封面改为矮条（原来直接 display:none，导致「手机上完全没有封面」）：
+     3:1 更扁，占高更少，但仍保留视觉锚点 */
+  .card-cover {
+    aspect-ratio: 3 / 1;
   }
 
   .card-content {

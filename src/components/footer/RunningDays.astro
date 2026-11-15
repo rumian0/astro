@@ -1,0 +1,40 @@
+---
+import { footer } from '@/config.json'
+import { getDiffInDays } from '@/utils/date'
+
+// 原实现是 client:only 的 React island：SSR 时输出空白，
+// 必须等 React bundle 下载 + 水合后才知道「运行了多少天」。
+// 现在构建期就把天数算好直接写进 HTML（无 JS 也能看到），
+// 再由一段几行的 inline 脚本按访问当天校正（避免构建产物隔天变旧）。
+const startTime = new Date(footer.startTime)
+const buildDays = getDiffInDays(startTime)
+---
+
+<span data-running-days data-since={startTime.toISOString()}>
+  {buildDays < 0 ? 'Ops! 网站还没有发布' : `已经运行了 ${buildDays} 天`}
+</span>
+
+<script is:inline>
+  ;(function () {
+    if (window.__mcyRunningDaysInit) return
+    window.__mcyRunningDaysInit = true
+
+    function run() {
+      var nodes = document.querySelectorAll('[data-running-days]')
+      for (var i = 0; i < nodes.length; i++) {
+        var since = nodes[i].getAttribute('data-since')
+        if (!since) continue
+        var days = Math.floor((Date.now() - new Date(since).getTime()) / 86400000)
+        nodes[i].textContent = days < 0 ? 'Ops! 网站还没有发布' : '已经运行了 ' + days + ' 天'
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', run)
+    } else {
+      run()
+    }
+    document.addEventListener('swup:content:replaced', run)
+    document.addEventListener('astro:page-load', run)
+  })()
+</script>

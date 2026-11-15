@@ -2,7 +2,7 @@
 title: '资源管理器一键修改了！'
 date: 2024-07-24T00:00:00.000Z
 summary: 'win11的资源管理器改为win10，速度明显变快'
-cover: 'https://view.lixingyong.com/images/2024/08/25/o38lwp.png'
+cover: '/image/pages/o38lwp.webp'
 category: '系统优化'
 tags: ['指令']
 draft: false

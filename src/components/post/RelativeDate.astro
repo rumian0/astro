@@ -1,0 +1,17 @@
+---
+import { getFormattedDateWithOptionalTime } from '@/utils/date'
+
+interface Props {
+  date: Date
+}
+
+const { date } = Astro.props
+
+// 服务端直接输出绝对日期（无 JS 也有完整、可读的日期），
+// 客户端由 Layout.astro 的全局脚本把 10 天内的日期升级为「N 天前」。
+// 原实现是 React island（client:idle）：每张文章卡片一个 React root，
+// 只为把一句日期换成年限词，代价远大于收益，故改为零水合。
+const text = getFormattedDateWithOptionalTime(date)
+---
+
+<span data-relative-date={date.toISOString()}>{text}</span>

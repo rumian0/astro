@@ -7,8 +7,8 @@ import SectionBlock from '@/components/SectionBlock.astro'
 import { PostToc } from '@/components/post/PostToc'
 import PostMetaInfo from '@/components/post/PostMetaInfo.astro'
 import PostArchiveInfo from '@/components/post/PostArchiveInfo.astro'
-import { ReadingProgress } from '@/components/post/ReadingProgress'
-import { Outdate } from '@/components/post/Outdate'
+import ReadingProgress from '@/components/post/ReadingProgress.astro'
+import Outdate from '@/components/post/Outdate.astro'
 import PostNav from '@/components/post/PostNav.astro'
 import { Comments } from '@/components/comment'
 import { ActionAside } from '@/components/post/ActionAside'
@@ -89,7 +89,7 @@ const lastMod = post.data.lastMod || post.data.date
           tags={post.data.tags}
         />
         <div>
-          <Outdate lastMod={lastMod} client:idle />
+          <Outdate lastMod={lastMod} />
         </div>
         <AiSummaryCard slug={slug} />
       </header>
@@ -104,7 +104,7 @@ const lastMod = post.data.lastMod || post.data.date
         <SectionBlock title="目录">
           <PostToc headings={headings} client:idle />
           <hr class="my-2 border-primary max-w-[100px]" />
-          <ReadingProgress client:idle />
+          <ReadingProgress />
         </SectionBlock>
         <ActionAside client:idle />
       </aside>

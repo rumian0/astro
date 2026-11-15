@@ -1,0 +1,59 @@
+---
+// 阅读进度：原为 client:idle 的 React island，靠 Jotai 的滚动 atom 每秒重渲染。
+// 这里改为静态 DOM + 一个常驻 inline 脚本直接改 textContent，
+// 滚动监听用 rAF 节流（与原 PageScrollInfoProvider 的节流方式一致），不再有 React 参与。
+---
+
+<div>
+  <span class="text-sm" data-reading-progress>进度 0%</span>
+</div>
+
+<script is:inline>
+  ;(function () {
+    if (window.__mcyReadingProgressInit) return
+    window.__mcyReadingProgressInit = true
+
+    var ticking = false
+
+    function update() {
+      ticking = false
+      var node = document.querySelector('[data-reading-progress]')
+      if (!node) return
+      var article = document.querySelector('#markdown-wrapper')
+      if (!article) return
+
+      var fullHeight = article.offsetHeight + article.offsetTop - window.innerHeight
+      var percent = 0
+      if (fullHeight > 0) {
+        percent = Math.floor((window.scrollY / fullHeight) * 100)
+      }
+      // 与原实现一致：滚过正文底部即 100%，且不出现负数
+      if (window.scrollY > fullHeight) percent = 100
+      if (percent < 0) percent = 0
+      node.textContent = '进度 ' + percent + '%'
+    }
+
+    function onScroll() {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(update)
+    }
+
+    function start() {
+      if (!document.querySelector('[data-reading-progress]')) return
+      update()
+      // 用命名函数 + 幂等守卫，Swup 切页后重复绑定也不会叠加
+      window.removeEventListener('scroll', onScroll)
+      window.addEventListener('scroll', onScroll, { passive: true })
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start)
+    } else {
+      start()
+    }
+    document.addEventListener('swup:content:replaced', start)
+    document.addEventListener('astro:page-load', start)
+    window.addEventListener('resize', onScroll, { passive: true })
+  })()
+</script>
