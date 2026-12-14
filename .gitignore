@@ -30,5 +30,3 @@ pnpm-debug.log*
 .reasonix/
 reasonix.toml
 
-# 待上传的素材（体积大，不进 git）
-upload/
