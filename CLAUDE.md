@@ -77,6 +77,76 @@ astro-gyoza/
 
 ## 迁移记录
 
+### 2026-11-15 - 全站统一背景（移除 webp.mingcy.cn）+ 封面转本地 webp + 响应式封面 + 五组件去水合
+
+**背景：** 用户提供 Lighthouse 13.5.0 报告（测 https://mingcy.cn/），性能分低，LCP 5188ms、Speed Index 5362ms。报告关键结论：**TBT=0 / CLS=0**，说明不是主线程阻塞而是资源加载问题；LCP 元素是 `body > div.site-wallpaper`，细分 `TTFB 466ms + resourceLoadDelay 7638ms + resourceLoadDuration 644ms + elementRenderDelay 112ms` —— 延迟全在「浏览器根本不知道要下载这张图」上（壁纸 URL 是内联 JS 用 `new Image()` + `?v=Date.now()` 运行时注入）。另 `modern-http-insight` 判 0 分（全站 http/1.1，预计省 3060ms）、`image-delivery-insight` 预计省 471KiB。
+
+用户拍板（原话要点）：「改成统一的背景，不使用 https://webp.mingcy.cn」「把非 webp 的全部下载保存到 public/image/pages/ 文件夹中转成 webp 格式，文章也进行替换」「`remark` 这个文章不做更改」「方案 A（构建期 sharp 多档 srcset）还是不做了，太影响内存了」「方案 B 可以做」「P3 只要不影响功能、阅读、动画就可以操作」。
+
+**① 全站统一背景，彻底移除 webp.mingcy.cn**
+
+- `src/layouts/Layout.astro`：删除整段「注册 Service Worker」`<script is:inline data-swup-ignore-script>`（原 87–101 行）与整段「随机壁纸」脚本（原 102–172 行，含 `var url = 'https://webp.mingcy.cn?v=' + Date.now()`、`apply()`、`schedule()`）。`<div class="site-wallpaper">` 与 `.site-grain` 保留，注释改为「全站统一使用随机文章头图，挑图与加载逻辑统一在 HomeCover.astro」。
+- `public/sw.js` **删除**（它只拦截 `webp.mingcy.cn`，接口没了就是死代码）。
+- `src/components/hero/HomeCover.astro` 从「首页专用」改为「全站背景 + 首页胶囊」：
+  - 删除 `var FALLBACK = 'https://webp.mingcy.cn?v=' + Date.now()`。
+  - `bootHome()` → `boot()`：先 `if (isHome()) showPill(); else hidePill();` 再 `if (settled) return` → `saveData` 检查 → `whenIdle(bootNow)`。**非首页现在也走完整背景流程**（原来 `sync()` 里 `if (isHome()) bootHome(); else hidePill()`，非首页压根不加载背景）。
+  - `bootHomeNow()` → `bootNow()`，**删掉 `if (!isHome()) return` 守卫**（否则 Swup 切到非首页后背景永远不应用）；候选列表为空时 `if (!list.length) return`；`load(cur.cover, ...)` 失败时 `if (ok === false) return` —— **不再回退任何远程随机图接口，保持纯色**。
+- 残留引用：`src/data/projects.ts:27` 的 `demoUrl: 'https://webp.mingcy.cn'` 是「随机图」项目卡的外链（产品本身，保留）；`src/styles/global.css:291-303` 与 `src/components/sidebar/BgImageCard.astro:1-2` 只剩注释文字。
+
+**② 6 张非 webp 封面转本地 webp（13.19 MB → 504 KB，-96%）**
+
+一次性脚本 `scripts/tmp-convert-covers.py`（用后已删）：urllib 下载 → Pillow 缩到最长边 1600（LANCZOS）→ `im.save(out, 'WEBP', quality=82, method=6)` → 存 `public/image/pages/`。
+
+| 原图（view.lixingyong.com） | 原尺寸 / 字节       | 产物                    | 新尺寸 / 字节       |
+| --------------------------- | ------------------- | ----------------------- | ------------------- |
+| `zme9dg.png`                | 3840×2160 / 4.87 MB | `zme9dg.webp`           | 1600×900 / 90.3 KB  |
+| `lq7vvr.png`                | 3840×2160 / 3.38 MB | `lq7vvr.webp`           | 1600×900 / 63.6 KB  |
+| `wallhaven-7p7yoe.png`      | 1920×1080 / 2.16 MB | `wallhaven-7p7yoe.webp` | 1600×900 / 148.7 KB |
+| `o38lwp.png`                | 1920×1040 / 1.46 MB | `o38lwp.webp`           | 1600×867 / 48.0 KB  |
+| `v92r2m.jpeg`               | 3840×2160 / 0.76 MB | `v92r2m.webp`           | 1600×900 / 104.3 KB |
+| `y8v6ox.jpeg`               | 3840×2160 / 0.56 MB | `y8v6ox.webp`           | 1600×900 / 49.2 KB  |
+
+frontmatter 回写（`[System.IO.File]::WriteAllText` + `UTF8Encoding($false)` 保无 BOM）：`src/content/posts/` 下 `123-liuliang` → `/image/pages/zme9dg.webp`、`ab` → `lq7vvr.webp`、`cf-words` → `v92r2m.webp`、`classlasland` → `y8v6ox.webp`、`hexo-mp4` → `wallhaven-7p7yoe.webp`、`win11-win10` → `o38lwp.webp`、`wu-muose` → `v92r2m.webp`（与 cf-words 共用同一张）。**`remark/index.md` 未改**，仍 `cover: 'https://mingcy.cn/image/mcy.png'`（用户明确要求）。
+
+**③ 方案 B 响应式封面（修「不同设备显示不全/铺不满」）**
+
+- `src/components/post/PostCard.astro:25`：`<div class="card-cover-mobile-hidden w-full aspect-[21/9] max-h-[220px] overflow-hidden">` → `<div class="card-cover w-full overflow-hidden">`（去掉固定 `max-h-[220px]`，它是宽屏裁切的元凶）。
+- `src/styles/global.css` 新增：`.card-cover { aspect-ratio: 21 / 9; position: relative }` + `.card-cover > img { position: absolute; inset: 0 }`。
+- `src/styles/global.css` 的 `@media (max-width: 768px)` 段：`.card-cover-mobile-hidden { display: none }` → `.card-cover { aspect-ratio: 3 / 1 }`（移动端矮条而非整块隐藏）。
+- 全仓 `.card-cover-mobile-hidden` 引用归零。
+
+**④ P3 去水合：五个 React island 改纯 Astro（照 `ReadCount.astro` 既有范式）**
+
+| 新文件（零水合）                             | 替代                  | 实现要点                                                                                                                                                                          |
+| -------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/post/RelativeDate.astro`     | `RelativeDate.tsx`    | 服务端输出绝对日期 `<span data-relative-date={date.toISOString()}>`，客户端由 Layout 全局脚本升级为「刚刚/N 分钟前/N 小时前/N 天前」                                              |
+| `src/components/sidebar/GreetingClock.astro` | `GreetingClock.tsx`   | 静态 DOM 与 React 版逐字一致；`window.__mcyClockInit` 守卫 + `tick()` 里节点消失时 `clearInterval(timer); timer = null` 防 Swup 离开首页后 interval 空转                          |
+| `src/components/footer/RunningDays.astro`    | `RunningDays.tsx`     | **构建期**算好天数写进 HTML（`<span data-running-days data-since={iso}>`），再由脚本按访问当天校正（避免产物隔天变旧）                                                            |
+| `src/components/post/Outdate.astro`          | `Outdate.tsx`         | `getDiffInDays(lastMod) > 30` 构建期判定 + 条件渲染；淡入改纯 CSS `@keyframes outdate-fade-in`（0.3s，`prefers-reduced-motion` 降级 `animation: none`），**不再拉 framer-motion** |
+| `src/components/post/ReadingProgress.astro`  | `ReadingProgress.tsx` | rAF 节流 scroll 监听，算法与原版一致（`fullHeight = article.offsetHeight + article.offsetTop - window.innerHeight`，`scrollY > fullHeight` 时 100%）                              |
+
+接线：`src/layouts/Layout.astro` 新增 `is:inline` 脚本（`window.__mcyRelativeDateInit` 守卫 + `relative()` + `run()`，遍历 `[data-relative-date]`，用 `data-relative-base` 缓存服务端绝对日期作兜底，`DOMContentLoaded`/`swup:content:replaced`/`astro:page-load` 三处重挂）；`PostCard.astro:3` / `PostMetaInfo.astro:2` 改默认导入 `.astro` 并去掉 `client:idle`；`[...page].astro:12` GreetingClock 去 `client:load`；`Footer.astro:5` RunningDays 去 `client:only="react"`；`[slug].astro:10,11` 与 `[spec].astro:13` ReadingProgress/Outdate 改默认导入去 `client:idle`。
+
+**故意没动的 island**：`PageLayout.astro:18` 的 Jotai `Provider`（全站状态根）、`ThemeSwitch`（依赖 `themeAtom`）、`PostToc` / `ActionAside` / `PostCopyright` / `BackToTopFAB` / `ToastContainer` / `ModalStack`（都真需要 React 状态与动画）——动它们风险大于收益。
+
+**验证：** `astro check` 118 files / 0 errors / 0 warnings / 0 hints；`astro build` 305 pages Complete（23.11s），`dist/pagefind` 90 files / 1,118,747 B 正常，`dist` 总 1137 files / 97.67 MB。dist 核验：**首页 `<astro-island>` 从 12 个降到 5 个**（只剩 ToastContainer/modal/BackToTopFAB/Provider/ThemeSwitch），`data-relative-date`×7、`data-clock-time`×3、`data-running-days`×2；文章页 `guide` 10 个 island、`data-reading-progress`×3、outdate 卡片元素存在且文案「这篇文章最后修改于 24 年 8 月 10 日 星期六 11:58」正确；新文章 `skills-recommend` **无 outdate 元素**（条件渲染正常）；归档页 `TimelineProgress` island 仍在；`.card-cover{aspect-ratio:21 / 9}` / `.card-cover>img{position:absolute;inset:0}` / 媒体查询 `3 / 1` 均在；背景机制 `site-wallpaper`×1 / `bg-ready`×2 / `--random-bg-url`×4 / `home-covers.json`×2 完好；`dist/sw.js` 已不存在；**全 dist 扫 `webp.mingcy.cn` 仅剩 HTML 注释与「随机图」项目卡外链，无背景请求**。提交 `6f92cc57`（33 files, +724/-495）。
+
+**注意（环境坑，勿重复踩）：**
+
+- ① 本环境 **PATH 里没有 pnpm**，`pnpm exec ...` 直接 `CommandNotFoundException`。必须走绝对路径：`& "C:\Users\张淑慧\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe" "...\pnpm\bin\pnpm.mjs" exec astro check`。
+- ② 每次 pnpm exec 前的 install 校验必然输出两段**无害噪音**：`sharp@0.32.6 install ... ECONNREFUSED / ECONNRESET`（sharp 是 lockfile 既有依赖）与 `. prepare: 'pnpm' is not recognized`（simple-git-hooks）。**都不影响 check/build 结果，别当失败。**
+- ③ **git commit 会被 `.git/hooks/pre-commit` 的 `pnpm exec lint-staged` 卡死**（hook 是 sh 脚本，找不到 pnpm）。解法：在 `%TEMP%\dsh-pnpm-shim` 建两个 shim —— `pnpm.cmd`（batch 包装，给 PowerShell 用）+ 无扩展名的 `pnpm`（`#!/bin/sh` + `exec node pnpm.mjs "$@"`，给 Git Bash 用），然后把该目录加到 PATH 再 commit。**两个都要建，只建 `.cmd` 不够。**
+- ④ PowerShell 扫字面量时 `Select-String -SimpleMatch 'webp\.mingcy\.cn'` 会因反斜杠转义**假阴性**（首次扫描误报「无残留」）；计数大 HTML 时 `Select-String -AllMatches | Measure-Object -Sum` 会返回 0。两者都必须改用 `$raw.IndexOf()` 循环推进。
+- ⑤ `Get-Content -Raw` 读 UTF-8 中文会乱码，需 `[System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)`。
+- ⑥ ⚠️ **`package.json` 的 lint-staged 配置有笔误**：`"*.{js,jsx,ts,tsx.astro,md,css,json}"` 里 `tsx.astro` 少了逗号，展开成 `*.tsx.astro`，导致 **`.astro` 文件从来没被 lint-staged 格式化过**。本次是手动 `prettier --write` 补的。要修应改成 `ts,tsx,astro`（未擅自改 `package.json`）。
+
+**遗留（未处理，按用户决策保留）：**
+
+- ① Lighthouse 报告里 `image-delivery-insight` 的其余项未动：`image/mcy.png`（249,502 B，remark 封面，用户明确不改）、`r2.mingcy.cn` 的 57 张 webp 未做尺寸收敛（方案 A 已放弃）。
+- ② `errors-in-console` 的 `https://mingcy.cn/_vercel/insights/script.js` 404（Vercel 遗留，部署已迁 EdgeOne Pages）与 `image-aspect-ratio` 的 foreverblog logo `width="auto" height="32"`（实际 220×64，应写 `width=110`）均未处理。
+- ③ `modern-http-insight`（http/1.1 → http/2）由用户在 EdgeOne 侧自行开启，未涉及代码。
+- ④ 本次改动已本地提交，**尚未 push 到 origin/main**（push 会触发 EdgeOne Pages 自动构建）。
+
 ### 2026-11-14 - Lighthouse 性能优化：favicon 瘦身 + 渲染阻塞 CSS 异步 + Hero 去 React 水合
 
 **背景：** 用户提供 Lighthouse 13.5.0 报告（测 https://mingcy.cn/），性能 79 分，总载荷 3,407 KiB。Speed Index 12335ms（全站最惨）、FCP/LCP 3042ms。用户决策：P0 做（favicon 重做为压缩 SVG）、P1 第 2 点做（渲染阻塞 CSS 改异步）、P1 第 4 点做（Hero 动画改纯 CSS，不行可回退）、P2/P3 不做；部署是 EdgeOne Pages（非 Vercel）。
