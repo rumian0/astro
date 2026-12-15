@@ -37,7 +37,7 @@ comments: true
 
 打开下面这个链接：
 
-[篡改猴 | 对的就是点我😊](https://www.crxsoso.com/addon/detail/iikmkjmpaadaobahmlepeloendndfphd)
+[篡改猴 | 对的就是点我😊](https://chrome.zzzmh.cn/info/dhdgffkkebhmkfjojejmpbldmpobfkfo)
 
 选择Edge专用
 
@@ -74,6 +74,8 @@ WElearn：[点我哦！](https://scriptcat.org/scripts/code/3187/Welearn%E5%8A%A
 > 学习通选择一个`安装`就行，不想折腾的选择`第一个`！
 >
 > WE Learn的脚本很久没更新了，所以不保证有效性
+
+![](30_VeryPixel.webp)
 
 ## 打开学习平台
 
