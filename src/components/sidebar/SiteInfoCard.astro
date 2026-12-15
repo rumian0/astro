@@ -74,21 +74,40 @@ const domain = site.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
   <button
     id="site-info-collapse"
-    class="mt-3 w-full cursor-pointer rounded-lg border border-primary bg-secondary/40 py-1.5 text-xs text-secondary transition-colors hover:text-accent"
+    class="site-info-toggle"
+    type="button"
+    aria-expanded="true"
+    aria-label="收起站点信息"
+    data-label-open="收起"
+    data-label-closed="展开"
   >
-    收起
+    <span data-label>收起</span>
+    <svg
+      class="site-info-toggle__chevron size-3"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 9l6 6 6-6"></path>
+    </svg>
   </button>
 </div>
 
 <script is:inline>
   ;(function () {
     var btn = document.getElementById('site-info-collapse')
-    if (!btn) return
+    if (!btn || btn.dataset.bound === '1') return
+    btn.dataset.bound = '1'
     btn.addEventListener('click', function () {
       var card = btn.closest('.sidebar-card')
       if (!card) return
-      var hidden = card.querySelectorAll('.info-row, .tech-grid')
+      var hidden = card.querySelectorAll('.info-row, .tech-grid, .mb-3')
       var isHidden = hidden[0]?.getAttribute('data-collapsed') === '1'
+      var label = btn.querySelector('[data-label]')
 
       hidden.forEach(function (el) {
         if (isHidden) {
@@ -99,7 +118,9 @@ const domain = site.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
           el.style.display = 'none'
         }
       })
-      btn.textContent = isHidden ? '收起' : '展开'
+      btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false')
+      btn.setAttribute('aria-label', isHidden ? '收起站点信息' : '展开站点信息')
+      if (label) label.textContent = isHidden ? '收起' : '展开'
     })
   })()
 </script>

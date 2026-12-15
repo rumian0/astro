@@ -1,5 +1,6 @@
 ---
 import { author, hero } from '@/config.json'
+import { optimizedCover } from '@/utils/optimizedCover'
 import Highlight from '@/components/Highlight.astro'
 
 const navItems = [
@@ -8,11 +9,15 @@ const navItems = [
   { name: '项目', href: '/projects', icon: 'icon-rocket' },
   { name: '关于', href: '/about', icon: 'icon-ghost' },
 ]
+
+const pathname = Astro.url.pathname
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
 ---
 
 <div class="sidebar-card p-5 text-center">
-  <div class="mx-auto size-20 overflow-hidden rounded-xl border border-primary bg-zinc-100 dark:bg-zinc-800">
-    <img class="size-full object-cover" src={author.avatar} alt={author.name} loading="lazy" />
+  <div class="profile-avatar mx-auto size-20 overflow-hidden border border-primary bg-zinc-100 dark:bg-zinc-800">
+    <img class="size-full object-cover" src={optimizedCover(author.avatar)} alt={author.name} loading="lazy" />
   </div>
   <h2 class="mt-3 text-lg font-bold tracking-tight">
     <Highlight class="font-bold">{author.name}</Highlight>
@@ -22,14 +27,19 @@ const navItems = [
   <div class="profile-nav">
     {
       navItems.map((item) => (
-        <a href={item.href} title={item.name} aria-label={item.name}>
+        <a
+          href={item.href}
+          title={item.name}
+          aria-label={item.name}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
           <i class={`iconfont ${item.icon}`} />
         </a>
       ))
     }
   </div>
 
-  <div class="mt-3 flex justify-center gap-2">
+  <div class="profile-socials">
     {
       hero.socials.map((s) => (
         <a
@@ -38,8 +48,8 @@ const navItems = [
           aria-label={s.name}
           target="_blank"
           rel="noopener noreferrer"
-          class="flex h-8 w-8 items-center justify-center rounded-full text-white transition hover:scale-110"
-          style={{ backgroundColor: s.color }}
+          class="profile-social-link"
+          style={`--social-color: ${s.color}`}
         >
           <i class={`iconfont ${s.icon}`} />
         </a>

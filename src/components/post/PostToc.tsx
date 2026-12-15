@@ -125,15 +125,15 @@ function TocItem({
     <li className="relative" ref={itemRef}>
       <button
         className={clsx(
-          'inline-block pl-5 text-left w-full transition-all duration-500',
+          'inline-block pl-5 text-left w-full transition-all duration-300',
           isActive
             ? 'opacity-100 text-zinc-900 dark:text-zinc-100'
-            : 'opacity-0 group-hover:opacity-80 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100',
+            : 'opacity-70 hover:opacity-100 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
         )}
         onClick={() => onClick(slug)}
       >
         <span className="relative inline-flex items-center min-h-[1.5em]">
-          <span className="absolute left-0 inset-y-[3px] w-[1.5px] rounded-xs bg-zinc-400/50 dark:bg-zinc-500/50 group-hover:bg-zinc-400/70 dark:group-hover:bg-zinc-400/70 transition-colors duration-300" />
+          <span className="absolute left-0 inset-y-[3px] w-[1.5px] rounded-xs bg-zinc-400/40 dark:bg-zinc-500/40 transition-colors duration-300" />
           {isActive && (
             <motion.span
               layoutId="active-toc-indicator"

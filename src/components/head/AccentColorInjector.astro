@@ -11,7 +11,7 @@ import { color as themeColor } from '@/config.json'
   现改为 HTML 内联脚本：HTML 解析期同步执行、零模块依赖、不受任何打包影响；
   纯原生 JS 实现 hex→rgb 与 RGB 插值（替代 chroma-js），行为与原实现一致。
 -->
-<script is:inline define:vars={{ accentList: themeColor.accent, bgPrimary: themeColor.bg.primary, bgSecondary: themeColor.bg.secondary, textPrimary: themeColor.text.primary, textSecondary: themeColor.text.secondary, borderPrimary: themeColor.border.primary }}>
+<script is:inline data-swup-ignore-script define:vars={{ accentList: themeColor.accent, bgPrimary: themeColor.bg.primary, bgSecondary: themeColor.bg.secondary, textPrimary: themeColor.text.primary, textSecondary: themeColor.text.secondary, borderPrimary: themeColor.border.primary }}>
   ;(function () {
     // 根背景混合基线（与旧 chroma.mix 输入一致）
     var ROOT_BASE_LIGHT = [242, 245, 236] // rgb(242,245,236) 浅绿底
@@ -34,6 +34,8 @@ import { color as themeColor } from '@/config.json'
       return c.join(' ')
     }
 
+    var STYLE_ID = 'mcy-accent-style'
+
     function inject() {
       var accent = accentList[(Math.random() * accentList.length) | 0]
       var al = hexToRgb(accent.light)
@@ -41,7 +43,16 @@ import { color as themeColor } from '@/config.json'
       var rootLight = mixRgb(ROOT_BASE_LIGHT, al, 0.05)
       var rootDark = mixRgb(ROOT_BASE_DARK, ad, 0.12)
 
-      var style = document.createElement('style')
+      // 复用同一个 <style>，并打上 data-swup-theme：
+      // SwupHeadPlugin 合并 head 时会删除新页面 head 里不存在的样式，
+      // 带 data-swup-theme 的节点会被持久保留，避免切页瞬间 CSS 变量消失导致白闪。
+      var style = document.getElementById(STYLE_ID)
+      if (!style) {
+        style = document.createElement('style')
+        style.id = STYLE_ID
+        style.setAttribute('data-swup-theme', '')
+        document.head.appendChild(style)
+      }
       style.textContent =
         'html{' +
         '--color-accent:' + rgbStr(al) + ';' +
@@ -59,10 +70,12 @@ import { color as themeColor } from '@/config.json'
         '--color-text-primary:' + rgbStr(hexToRgb(textPrimary.dark)) + ';' +
         '--color-text-secondary:' + rgbStr(hexToRgb(textSecondary.dark)) + ';' +
         '--color-border-primary:' + rgbStr(hexToRgb(borderPrimary.dark)) + '}'
-      document.head.appendChild(style)
     }
 
     inject()
-    document.addEventListener('swup:content:replace', inject)
+    if (!window.__mcyAccentBound) {
+      window.__mcyAccentBound = true
+      document.addEventListener('swup:content:replace', inject)
+    }
   })()
 </script>

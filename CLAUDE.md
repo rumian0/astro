@@ -77,6 +77,72 @@ astro-gyoza/
 
 ## 迁移记录
 
+### 2026-12-15 14:10 - UI/动效重做：主题圆形揭示 + 液态玻璃重做 + 光标圆环 + 导航修复 + 切页白闪修复 + 按需加载性能
+
+**背景：** 用户看完 `Emil-Kowalski-Skills-使用文档.docx` 后提出一轮 UI/动效需求（保留既有页面切换与导航效果）：①主题切换要从开关按钮出发做圆形覆盖全页；②首页侧边栏和 `/categories` 的玻璃样式丑要重做；③首页动态效果差要优化；④加一个跟随鼠标/手指的光标圆环；⑤后续又要求重做侧边栏头像下方按钮、`/about`、`/links/apply`（粘贴任意格式链接自动解析填入 Twikoo 评论框，用代码块包裹）、技能滑块可拖动、改页脚 foreverblog 链接、修复导航激活态与 glide-pill、解决切页白闪、优化按需加载性能，并把 9 张被同步成 URL 占位文本的教程截图恢复为真实 webp。
+
+**① 主题切换圆形揭示（View Transition）**
+
+- `src/utils/theme.ts`：新增 `applyThemeWithReveal(mode, origin)`（以点击按钮中心 `(x,y)` 为圆心，半径 `hypot(max(x,w-x),max(y,h-y))`），在 `document.startViewTransition` 回调里同步 `changePageTheme(target)`；写入 `--theme-reveal-x/y/r` 并加 `html.theme-reveal`，`finished` 后清理；无 View Transition / `prefers-reduced-motion` / 同主题直接切；并发点击 `activeTransition.skipTransition()`；新增 `isThemeRevealActive()`。
+- `src/components/footer/ThemeSwitch.tsx`：`handleSelect` 取按钮 rect 中心调用 `applyThemeWithReveal`；保留圆点 `translateX` 滑动与 Jotai 状态。
+- `src/styles/global.css`：`.theme-reveal::view-transition-group(root)/old(root)` `animation:none`，`new(root)` 用 `clip-path: circle(0 at ...)` → `circle(var(--theme-reveal-r))` 展开。
+
+**② 侧边栏液态玻璃重做**
+
+- `src/styles/global.css`：`.sidebar-card` 及 `::before` / `::after` 重写（降低黑色分量、提高通透度与高光层次、暗色单独配色、hover 光泽），新增 `body.is-scrolling` 降级。
+- `src/components/sidebar/ProfileCard.astro`：`profile-nav` 分段条 + `profile-socials` 社交圆钮（`--social-color` 变量）；`src/components/sidebar/SiteInfoCard.astro` 模板微调。另修正 `global.css` 内多处无效 `rgb(from ...)` 写法。
+
+**③ `/categories` 玻璃卡片**
+
+- `src/styles/global.css` 新增 `.category-card`（含 `::before` 渐变、暗色、hover/focus/active 态）；`src/pages/categories/index.astro` 改用该类。
+
+**④ 首页动效**
+
+- `src/components/hero/Hero.astro`：标题 shimmer 流光线、头像光环与入场微调。
+- `src/styles/swup.css`：切页过渡改为仅 `opacity + transform`（`scale(0.98) translateY(6px)`，进入 0.32s / 离开 0.2s），去掉整页 `filter: blur()`；`prefers-reduced-motion` 降级。
+- `src/components/post/PostList.astro`：卡片高光/悬停增强；`src/components/post/PostCard.astro`：`--card-enter-delay` 错峰入场（`global.css` `.card-enter` keyframes，前 5 张）。
+- `src/components/post/PostToc.tsx`：目录常态化显示（低透明度常显、hover 提亮）。
+- `src/layouts/Layout.astro`：滚动停止后恢复玻璃的延迟 `120ms → 260ms`，并在多个常驻内联脚本上补 `data-swup-ignore-script` 防止 Swup 重复执行。
+
+**⑤ 光标圆环**
+
+- 新建 `src/components/CursorRing.astro`：桌面端外环 + 内点跟随鼠标并平滑包住原生光标，移动端 `pointer coarse` 跟随手指，`pointer-events:none`、`z-index:9999`，挂在 `Layout.astro` body（Swup 容器外，不重建）；`prefers-reduced-motion` 降级。
+- `src/styles/iconfont.css` 补 1 行。
+
+**⑥ `/about` 与 `/links/apply` 重设计**
+
+- `src/pages/about.astro` 重写（liquid glass 风格布局）：新增可拖动技能滑块（`--skill-color` / `--pos`，滚筒数字、键盘可调、`localStorage('about-skill-levels')` 持久化、reduced-motion 直接设值）。
+- `src/pages/links/apply.astro` 重写：单 `textarea#link-input` 输入任意格式（中英文键值、JSON、URL、含反引号代码块等），自动解析 `name/url/avatar/desc` 并生成用代码块包裹的友链信息写入 Twikoo 评论输入框（兼容 `#wl-edit` 与 Twikoo 2.x/1.7 选择器，带 MutationObserver/轮询）；修掉原 pre 标签外溢内容 bug。
+
+**⑦ 导航栏修复**
+
+- `src/components/header/Navbar.astro`：Swup 切页后重新计算当前路径并更新 `.nav-active` 波浪下划线（Navbar 在 Swup container 之外不重建）；修复 glide-pill 悬停跟随；`nav-active` 逻辑补 Swup 事件。
+- `src/components/footer/Footer.astro`：foreverblog 链接改为 `https://www.foreverblog.cn/daily.html`。
+
+**⑧ 切页白闪修复（已实测根因）**
+
+- 根因：`src/components/head/AccentColorInjector.astro` 运行时注入的 `<style>`（定义全部 `--color-*` 变量）被 SwupHeadPlugin 合并 head 时删除 → 约一百多毫秒 CSS 变量丢失 → html 背景透明露白、main 读到浅色 fallback。
+- 修复：`inject()` 复用固定 `#mcy-accent-style` 并打 `data-swup-theme`（Swup 持久保留）；脚本加 `data-swup-ignore-script` + `window.__mcyAccentBound` 防重复绑定。
+
+**⑨ 性能：按需加载与封面 webp**
+
+- `src/layouts/Layout.astro`：移除全站 Fancybox CSS 与 Pagefind JS preload；改由内联脚本按需注入（页面存在灯箱触发源才加载 Fancybox 样式/JS；Pagefind 由 `SearchModal` 的 hover/touchstart/focus 预加载 + 点击兜底）；修复 Fancybox 注释缺 `-->` 导致 init 脚本被吞的 bug。
+- 新建 `src/utils/optimizedCover.ts`：`mcy.png → /image/pages/mcy.webp` 映射（原 `public/image/mcy.png` 保留）；新建 `public/image/pages/mcy.webp`。
+- `src/components/header/SearchModal.astro`、`src/components/head/WebAnalytics.tsx`、`src/components/footer/RunningDays.astro` / `SiteVisitors.astro`：延迟/去水合等轻量化。
+- 验证（此前轮次）：`astro check` 120 files 0 errors，`astro build` 307 pages 通过；CDP 冒烟：无灯箱触发源页面 Fancybox 0 请求、首页 Pagefind 脚本 0 请求；文章页 28 张图可弹灯箱、相册 16 项可弹、搜索点开正常。
+
+**⑩ 教程截图恢复**
+
+- `git merge --ff-only origin/main` 合入 `f18e8866`、`323c8d2b` 后，`src/content/posts/xuexi-study/` 下 9 个截图为 38 字节 URL 文本；用系统代理下载原图覆盖回真实 WebP（全部 RIFF/WEBP）：8→323,796 B、9→749,098 B、10→341,854 B、11→392,048 B、16→160,796 B、18→464,266 B、19→543,666 B、21→146,576 B、22→385,800 B。
+
+**备注：**
+
+- 环境坑：本机 `git fetch/push` 需 `-c http.proxy=http://127.0.0.1:10808 -c http.schannelcheckrevoke=false`；pnpm 在 `C:\Users\张淑慧\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs`，node 在其上一级 `node\bin\node.exe`；`package.json` 的 lint-staged glob 笔误（`tsx.astro` 缺逗号）仍未修。
+- 本次修改已在 `2026-12-15 14:10` 后提交并推送。
+
+
+
+
 ### 2026-11-15 - 全站统一背景（移除 webp.mingcy.cn）+ 封面转本地 webp + 响应式封面 + 五组件去水合
 
 **背景：** 用户提供 Lighthouse 13.5.0 报告（测 https://mingcy.cn/），性能分低，LCP 5188ms、Speed Index 5362ms。报告关键结论：**TBT=0 / CLS=0**，说明不是主线程阻塞而是资源加载问题；LCP 元素是 `body > div.site-wallpaper`，细分 `TTFB 466ms + resourceLoadDelay 7638ms + resourceLoadDuration 644ms + elementRenderDelay 112ms` —— 延迟全在「浏览器根本不知道要下载这张图」上（壁纸 URL 是内联 JS 用 `new Image()` + `?v=Date.now()` 运行时注入）。另 `modern-http-insight` 判 0 分（全站 http/1.1，预计省 3060ms）、`image-delivery-insight` 预计省 471KiB。

@@ -160,18 +160,7 @@
       }
       // script 未就绪：先显示 loading 指示，再确保 script 已开始加载
       showLoading()
-      if (!scriptLoading) {
-        scriptLoading = true
-        var s = document.createElement('script')
-        s.src = '/pagefind/pagefind-ui.js'
-        s.onload = doInit
-        s.onerror = function () {
-          scriptLoading = false
-          hideLoading()
-          showError()
-        }
-        document.body.appendChild(s)
-      }
+      ensureScript(doInit)
     }
     function close() {
       modal.classList.remove('is-open')
@@ -195,23 +184,41 @@
       }
       focusInput()
     }
-    // hover 预加载：鼠标悬停搜索按钮就注入 script，click 时 script 通常已就绪
-    // 移动端无 hover，不加监听（preload hint 已覆盖冷启动场景）
-    function preload() {
-      if (typeof PagefindUI !== 'undefined' || scriptLoading) return
+    // 统一脚本注入：hover/focus/touch 预加载 + 点击兜底共用一次加载。
+    // 之前 hover 注入的 onload 不调 doInit，若用户在加载中点击会一直卡在 loading；
+    // 现在回调队列保证 script 一到就 doInit。
+    var pendingCallbacks = []
+    function ensureScript(cb) {
+      if (typeof PagefindUI !== 'undefined') {
+        if (cb) cb()
+        return
+      }
+      if (cb) pendingCallbacks.push(cb)
+      if (scriptLoading) return
       scriptLoading = true
       var s = document.createElement('script')
       s.src = '/pagefind/pagefind-ui.js'
       s.onload = function () {
         scriptLoading = false
-        // 用户点搜索前不 new PagefindUI（保持懒加载语义），
-        // onload 后 scriptLoading=false，open 时走 typeof PagefindUI !== 'undefined' 分支
+        var cbs = pendingCallbacks
+        pendingCallbacks = []
+        for (var i = 0; i < cbs.length; i++) {
+          try {
+            cbs[i]()
+          } catch (e) {}
+        }
       }
       s.onerror = function () {
         scriptLoading = false
+        pendingCallbacks = []
+        hideLoading()
         showError()
       }
       document.body.appendChild(s)
+    }
+    // hover 预加载：鼠标悬停搜索按钮就注入 script，click 时 script 通常已就绪
+    function preload() {
+      ensureScript()
     }
     function showLoading() {
       if (loadingEl) loadingEl.removeAttribute('hidden')
@@ -236,6 +243,9 @@
     if (btn) {
       btn.addEventListener('click', open)
       if (hasHover) btn.addEventListener('mouseenter', preload)
+      // 触屏无 hover：按下即预加载，点击抬起时脚本通常已就绪
+      btn.addEventListener('touchstart', preload, { passive: true })
+      btn.addEventListener('focus', preload)
     }
     modal.addEventListener('click', function (e) {
       if (e.target.closest('[data-search-close]')) close()

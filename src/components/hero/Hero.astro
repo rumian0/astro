@@ -19,7 +19,10 @@
 //   （sm:text-[3.75rem] lg:text-[4.5rem]，与参考站 text-6xl/text-7xl 等值）。
 // ============================================================================
 import { hero, author, site } from '@/config.json'
+import { optimizedCover } from '@/utils/optimizedCover'
 import SocialList from './SocialList.astro'
+
+const avatarSrc = optimizedCover(author.avatar)
 
 // 终端提示符三段（参考站 SITE.heroTerminalPrompt）
 const PROMPT_PREFIX = '~'
@@ -40,7 +43,7 @@ const socials = hero.socials ?? []
     <div class="min-w-0">
       <!-- Terminal prompt badge -->
       <div
-        class="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-secondary/20 px-3.5 py-1.5 font-mono text-xs sm:text-sm">
+        class="hero-enter hero-enter-d1 mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-secondary/20 px-3.5 py-1.5 font-mono text-xs sm:text-sm">
         <span class="relative flex h-2 w-2">
           <span
             class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60"></span>
@@ -52,9 +55,10 @@ const socials = hero.socials ?? []
       </div>
 
       <!-- Title -->
-      <h1
-        class="hero-title mb-3 text-5xl font-bold leading-[1.1] tracking-tight sm:text-[3.75rem] lg:text-[4.5rem]">
-        {hero.name}
+      <div class="hero-enter hero-enter-d2">
+        <h1
+          class="hero-title mb-3 text-5xl font-bold leading-[1.1] tracking-tight sm:text-[3.75rem] lg:text-[4.5rem]">
+          {hero.name}
         <a
           target="_blank"
           href="/rss.xml"
@@ -78,13 +82,14 @@ const socials = hero.socials ?? []
             <path d="M4 11a9 9 0 0 1 9 9"></path>
           </svg>
         </a>
-      </h1>
+        </h1>
+      </div>
 
       <!-- Description -->
-      <p class="mt-7 max-w-2xl text-base leading-relaxed opacity-75 sm:text-lg">
+      <p class="hero-enter hero-enter-d3 mt-7 max-w-2xl text-base leading-relaxed opacity-75 sm:text-lg">
         {hero.description} | {hero.bio}记录编程、网络安全与生活的点滴。
       </p>
-      <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div class="hero-enter hero-enter-d4 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
         <p class="flex-shrink-0 text-sm opacity-50">
           Written by
           <a
@@ -105,13 +110,13 @@ const socials = hero.socials ?? []
     </div>
 
     <!-- 右：头像（独立于侧边栏，移动端隐藏） -->
-    <div class="hero-avatar hidden lg:block">
+    <div class="hero-avatar hero-enter hero-enter-d3 hidden lg:block">
       <div class="relative mx-auto size-48 xl:size-64">
         <div class="hero-avatar-ring" aria-hidden="true"></div>
         <div
           class="relative size-full overflow-hidden rounded-full border border-primary/40 bg-secondary/5 shadow-2xl shadow-accent/10">
           <img
-            src={author.avatar}
+            src={avatarSrc}
             alt={author.name}
             class="size-full object-cover"
             loading="eager"
@@ -139,7 +144,36 @@ const socials = hero.socials ?? []
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: hero-shimmer 6s ease-in-out infinite;
+    /* 流光只播 3 次后停在基线（不再永久重绘），保持优雅但不拖帧 */
+    animation: hero-shimmer 6s ease-in-out 3;
+  }
+
+  /* Hero 入场编排：一次连续节拍，元素逐个落位 */
+  .hero-enter {
+    animation: hero-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .hero-enter-d1 {
+    animation-delay: 40ms;
+  }
+  .hero-enter-d2 {
+    animation-delay: 90ms;
+  }
+  .hero-enter-d3 {
+    animation-delay: 140ms;
+  }
+  .hero-enter-d4 {
+    animation-delay: 190ms;
+  }
+
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @keyframes hero-shimmer {
@@ -180,6 +214,9 @@ const socials = hero.socials ?? []
 
   @media (prefers-reduced-motion: reduce) {
     .hero-title {
+      animation: none;
+    }
+    .hero-enter {
       animation: none;
     }
     .hero-avatar-ring {

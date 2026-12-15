@@ -1,0 +1,240 @@
+---
+/**
+ * 光标圆环：桌面端一个跟随鼠标的玻璃圆环把原生光标「包」在中间，
+ * 移动端跟随手指（按下/拖动时出现，松手后淡出）。
+ * 挂在 Layout 的 Swup 容器之外，切页不重建；pointer-events: none 不挡交互。
+ */
+---
+
+<div class="cursor-ring" data-cursor-ring aria-hidden="true">
+  <div class="cursor-ring__ring"></div>
+  <div class="cursor-ring__dot"></div>
+</div>
+
+<style is:global>
+  .cursor-ring {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+    display: none;
+  }
+
+  /* 只有真正有指针能力的设备才显示：精细指针（鼠标/触控板）或粗略指针（触摸） */
+  @media (hover: hover) and (pointer: fine) {
+    .cursor-ring {
+      display: block;
+    }
+  }
+  @media (pointer: coarse) {
+    .cursor-ring {
+      display: block;
+    }
+  }
+
+  .cursor-ring.is-active {
+    opacity: 1;
+  }
+
+  .cursor-ring__ring,
+  .cursor-ring__dot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .cursor-ring__ring {
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border: 1.5px solid rgb(var(--color-accent) / 0.85);
+    background: rgb(var(--color-accent) / 0.06);
+    box-shadow: 0 0 14px rgb(var(--color-accent) / 0.28);
+    transition:
+      width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      margin 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.22s ease-out,
+      background-color 0.22s ease-out,
+      opacity 0.22s ease-out;
+  }
+
+  .cursor-ring__dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    background: rgb(var(--color-accent));
+    opacity: 0.85;
+  }
+
+  /* 悬停在可交互元素上：圆环微微张开并变亮 */
+  .cursor-ring.is-hover .cursor-ring__ring {
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    border-color: rgb(var(--color-accent));
+    background: rgb(var(--color-accent) / 0.12);
+  }
+
+  /* 按下：圆环收紧 */
+  .cursor-ring.is-down .cursor-ring__ring {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    background: rgb(var(--color-accent) / 0.2);
+  }
+
+  .cursor-ring.is-down .cursor-ring__dot {
+    opacity: 0.4;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-ring {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const ringRoot = document.querySelector<HTMLElement>('[data-cursor-ring]')
+  const ringFlagKey = '__mcyCursorRingInit'
+  const flags = window as unknown as Record<string, unknown>
+
+  if (ringRoot && !flags[ringFlagKey]) {
+    flags[ringFlagKey] = true
+
+    const ring = ringRoot.querySelector<HTMLElement>('.cursor-ring__ring')
+    const dot = ringRoot.querySelector<HTMLElement>('.cursor-ring__dot')
+
+    if (ring && dot) {
+      let tx = -100
+      let ty = -100
+      let rx = tx
+      let ry = ty
+      let rafId = 0
+      let hideTimer = 0
+      let pointerDown = false
+      let active = false
+
+      // 环以 0.22 系数缓动追随，形成"拖着走"的圆环；点 1:1 跟手
+      const applyTransforms = () => {
+        ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`
+        dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`
+      }
+
+      const tick = () => {
+        rafId = 0
+        const dx = tx - rx
+        const dy = ty - ry
+        if (Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) {
+          rx = tx
+          ry = ty
+          applyTransforms()
+          return
+        }
+        rx += dx * 0.22
+        ry += dy * 0.22
+        applyTransforms()
+        rafId = requestAnimationFrame(tick)
+      }
+
+      const kick = () => {
+        if (!rafId) rafId = requestAnimationFrame(tick)
+      }
+
+      const show = () => {
+        if (active) return
+        active = true
+        ringRoot.classList.add('is-active')
+      }
+
+      const hide = () => {
+        active = false
+        pointerDown = false
+        ringRoot.classList.remove('is-active', 'is-down', 'is-hover')
+      }
+
+      const scheduleHide = (delay: number) => {
+        window.clearTimeout(hideTimer)
+        hideTimer = window.setTimeout(hide, delay)
+      }
+
+      const interactiveSelector =
+        'a,button,[role="button"],[role="link"],input,textarea,select,label,.cursor-target'
+
+      const onMove = (e: PointerEvent) => {
+        tx = e.clientX
+        ty = e.clientY
+
+        // 触摸：只有在真正接触/拖动时才出现（手指滚动页面时也会跟随）
+        if (e.pointerType === 'touch') {
+          window.clearTimeout(hideTimer)
+          show()
+          kick()
+          return
+        }
+
+        if (e.pointerType === 'pen' && e.buttons === 0) return
+
+        show()
+        kick()
+
+        const target = e.target as Element | null
+        const hit = target?.closest?.(interactiveSelector)
+        ringRoot.classList.toggle('is-hover', !!hit)
+      }
+
+      const onDown = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') {
+          tx = e.clientX
+          ty = e.clientY
+          rx = tx
+          ry = ty
+          window.clearTimeout(hideTimer)
+          show()
+          applyTransforms()
+        }
+        pointerDown = true
+        ringRoot.classList.add('is-down')
+        kick()
+      }
+
+      const onUp = (e: PointerEvent) => {
+        pointerDown = false
+        ringRoot.classList.remove('is-down')
+        if (e.pointerType === 'touch') {
+          scheduleHide(620)
+        }
+      }
+
+      const onCancel = () => {
+        pointerDown = false
+        ringRoot.classList.remove('is-down')
+        scheduleHide(620)
+      }
+
+      const onLeave = () => {
+        if (pointerDown) return
+        hide()
+      }
+
+      window.addEventListener('pointermove', onMove, { passive: true })
+      window.addEventListener('pointerdown', onDown, { passive: true })
+      window.addEventListener('pointerup', onUp, { passive: true })
+      window.addEventListener('pointercancel', onCancel, { passive: true })
+      document.addEventListener('pointerleave', onLeave)
+      window.addEventListener('blur', hide)
+
+      // Swup 切页后指针状态可能滞留：清理按下/hover 态，位置保持自然
+      document.addEventListener('swup:content:replace', () => {
+        pointerDown = false
+        ringRoot.classList.remove('is-down', 'is-hover')
+      })
+    }
+  }
+</script>

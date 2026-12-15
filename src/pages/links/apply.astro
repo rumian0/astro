@@ -1,215 +1,1056 @@
 ---
 import PageLayout from '@/layouts/PageLayout.astro'
 import { Comments } from '@/components/comment'
+
+const steps = [
+  { no: '01', title: '确认要求', desc: '确认贵站符合基本要求，并先添加本站友链' },
+  { no: '02', title: '整理信息', desc: '粘贴任意格式的站点信息，自动识别补全' },
+  { no: '03', title: '提交申请', desc: '在页面底部评论区提交申请，审核通过后会添加并回复' },
+]
+
+const requirements = [
+  { label: '站点定位', text: '优先接受个人博客、技术笔记、生活记录等非强商业化站点' },
+  { label: '内容质量', text: '希望有稳定且真实的内容输出，避免整站搬运和 AI 批量灌水' },
+  { label: '合规底线', text: '站点不得包含违法违规、色情、赌博、侵权盗版等内容' },
+  { label: '访问体验', text: '站点应能稳定访问，尽量保证国内访问体验' },
+  { label: '互惠原则', text: '申请前请先添加本站友链，或在留言中说明预计添加时间' },
+  { label: '内容数量', text: '建议已有 15 篇以上文章，质量较高可放宽' },
+]
 ---
 
-<PageLayout>
-  <div class="max-w-3xl px-4 py-20 mx-auto">
-    <h1 class="mb-2 text-center text-3xl font-bold">友链申请</h1>
-    <p class="mb-8 text-center text-secondary">想和茗辰原交换友链？请先阅读下面的申请说明</p>
-
-    <div class="mb-4 flex gap-2 justify-center">
-      <a
-        href="/links/"
-        class="rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 text-sm text-accent transition-colors hover:bg-accent/20"
-        >查看友链</a
-      >
-    </div>
-
-    <!-- 流程步骤 -->
-    <div class="grid gap-4 mb-6 md:grid-cols-3">
-      <div
-        class="rounded-2xl border border-primary/20 bg-secondary/30 p-6 text-center backdrop-blur-sm"
-      >
-        <div
-          class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent/20 text-lg font-bold text-accent"
-        >
-          01
-        </div>
-        <h3 class="mb-2 font-bold">确认要求</h3>
-        <p class="text-sm text-secondary">确认贵站符合基本要求，并先添加本站友链</p>
+<PageLayout title="友链申请 - 茗辰原" description="申请与茗辰原交换友链">
+  <div class="apply-page mx-auto max-w-3xl px-4 py-16 md:py-20">
+    <!-- Header -->
+    <header class="apply-head">
+      <p class="apply-eyebrow">FRIEND LINKS · 友链</p>
+      <h1 class="apply-title">友链申请</h1>
+      <p class="apply-sub">想和茗辰原交换友链？按下面的步骤来，三步搞定。</p>
+      <div class="apply-head-actions">
+        <a href="/links/" class="apply-btn apply-btn--ghost">查看友链</a>
+        <a href="#comment-block" class="apply-btn apply-btn--accent">直接申请</a>
       </div>
-      <div
-        class="rounded-2xl border border-primary/20 bg-secondary/30 p-6 text-center backdrop-blur-sm"
-      >
-        <div
-          class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent/20 text-lg font-bold text-accent"
-        >
-          02
-        </div>
-        <h3 class="mb-2 font-bold">整理信息</h3>
-        <p class="text-sm text-secondary">按照格式整理站点信息，尽量提供稳定可访问的头像链接</p>
-      </div>
-      <div
-        class="rounded-2xl border border-primary/20 bg-secondary/30 p-6 text-center backdrop-blur-sm"
-      >
-        <div
-          class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent/20 text-lg font-bold text-accent"
-        >
-          03
-        </div>
-        <h3 class="mb-2 font-bold">提交申请</h3>
-        <p class="text-sm text-secondary">在页面底部评论区提交申请，审核通过后会添加并回复</p>
-      </div>
-    </div>
+    </header>
 
-    <!-- 要求列表 -->
-    <div class="mb-6 rounded-2xl border border-primary/20 bg-secondary/30 p-6 backdrop-blur-sm">
-      <h2 class="mb-4 text-lg font-bold">友链要求</h2>
-      <ul class="space-y-3 text-sm">
-        <li class="flex gap-3">
-          <span class="mt-0.5 flex-shrink-0">📌</span><span
-            ><strong>站点定位</strong> — 优先接受个人博客、技术笔记、生活记录等非强商业化站点</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="mt-0.5 flex-shrink-0">📌</span><span
-            ><strong>内容质量</strong> — 希望有稳定且真实的内容输出，避免整站搬运和 AI 批量灌水</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="mt-0.5 flex-shrink-0">📌</span><span
-            ><strong>合规底线</strong> — 站点不得包含违法违规、色情、赌博、侵权盗版等内容</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="mt-0.5 flex-shrink-0">📌</span><span
-            ><strong>访问体验</strong> — 站点应能稳定访问，尽量保证国内访问体验</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="mt-0.5 flex-shrink-0">📌</span><span
-            ><strong>互惠原则</strong> — 申请前请先添加本站友链，或在留言中说明预计添加时间</span>
-        </li>
-        <li class="flex gap-3">
-          <span class="mt-0.5 flex-shrink-0">📌</span><span
-            ><strong>内容数量</strong> — 建议已有 <strong>15 篇以上</strong
-            >文章，质量较高可放宽</span>
-        </li>
+    <!-- Steps -->
+    <section class="apply-steps" aria-label="申请流程">
+      {
+        steps.map((step) => (
+          <div class="apply-step">
+            <span class="apply-step-no">{step.no}</span>
+            <h2 class="apply-step-title">{step.title}</h2>
+            <p class="apply-step-desc">{step.desc}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- Requirements -->
+    <section class="apply-card">
+      <div class="apply-card-head">
+        <h2 class="apply-card-title">友链要求</h2>
+        <span class="apply-card-note">建议逐条核对</span>
+      </div>
+      <ul class="apply-req">
+        {
+          requirements.map((req) => (
+            <li class="apply-req-item">
+              <span class="apply-req-dot" aria-hidden="true" />
+              <div>
+                <strong>{req.label}</strong>
+                <span>{req.text}</span>
+              </div>
+            </li>
+          ))
+        }
       </ul>
-    </div>
+    </section>
 
-    <!-- 本站信息 -->
-    <div class="mb-6 rounded-2xl border border-primary/20 bg-secondary/30 p-6 backdrop-blur-sm">
-      <h2 class="mb-3 text-lg font-bold">本站信息</h2>
-      <p class="mb-2 text-sm text-secondary">
-        如果您愿意在贵站添加茗辰原，可以直接使用下面的信息：
-      </p>
-      <pre
-        class="overflow-x-auto rounded-lg bg-black/10 p-4 text-sm text-secondary dark:bg-white/10">
-name: 茗辰原
+    <!-- Site info -->
+    <section class="apply-card">
+      <div class="apply-card-head">
+        <h2 class="apply-card-title">本站信息</h2>
+        <button type="button" class="apply-mini-btn" id="copy-site-info-btn">复制信息</button>
+      </div>
+      <p class="apply-card-desc">如果您愿意在贵站添加茗辰原，可以直接使用下面的信息：</p>
+      <pre id="site-info-block" class="apply-code">name: 茗辰原
 link: https://mingcy.cn
 avatar: https://mingcy.cn/image/mcy.png
-descr: 茶香四溢，编程世界</pre>
-      siteshot: https://mingcy.cn/mingcy-og.webp rss: https://mingcy.cn/rss.xml
-    </div>
+descr: 茶香四溢，编程世界
+siteshot: https://mingcy.cn/mingcy-og.webp
+rss: https://mingcy.cn/rss.xml</pre>
+    </section>
 
-    <!-- 申请格式 -->
-    <div class="mb-6 rounded-2xl border border-primary/20 bg-secondary/30 p-6 backdrop-blur-sm">
-      <h2 class="mb-3 text-lg font-bold">申请格式</h2>
-      <p class="mb-2 text-sm text-secondary">请在评论区按如下格式提交信息：</p>
-      <pre
-        class="overflow-x-auto rounded-lg bg-black/10 p-4 text-sm text-secondary dark:bg-white/10">
-{`{
-  name: ' 名称 ',
-  url: ' 地址 ',
-  avatar: ' 头像 ',
-  desc:  '描述 ',
-}`}</pre>
-      <div class="mt-4 flex justify-end">
-        <button
-          id="import-template-btn"
-          class="cursor-pointer rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 text-sm text-accent transition-colors hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-40"
-          disabled
-        >
-          📥 一键导入模板
-        </button>
+    <!-- Link converter -->
+    <section class="apply-card apply-convert" id="apply-convert">
+      <div class="apply-card-head">
+        <h2 class="apply-card-title">智能识别申请信息</h2>
+        <span class="apply-card-note">粘贴任意格式</span>
       </div>
-    </div>
+      <p class="apply-card-desc">
+        把站点信息整段粘贴进来，中英文、键值、JSON、表格、代码块都行。自动识别名称、链接、头像和描述，一键填入评论区。
+      </p>
 
-    <script is:inline>
-      ;(function () {
-        var btn = document.getElementById('import-template-btn')
-        if (!btn) return
+      <label class="apply-label" for="link-input">站点信息</label>
+      <textarea
+        id="link-input"
+        class="apply-textarea"
+        rows="5"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="名称：小明博客&#10;链接：https://blog.example.com&#10;头像：https://blog.example.com/avatar.png&#10;描述：记录技术和生活&#10;&#10;也可以直接粘贴 JSON、markdown 链接、或任何带网址的文字"></textarea>
+      <p class="apply-hint" id="link-hint" role="status" aria-live="polite"></p>
 
-        var template =
-          'Hi~我已加贵站了，现在申请一下友链！\n' +
-          '{\n' +
-          "  name: ' 名称 ',\n" +
-          "  url: ' 地址 ',\n" +
-          "  avatar: ' 头像 ',\n" +
-          "  desc:  '描述 ',\n" +
-          '}'
+      <div class="apply-preview" id="link-preview" hidden>
+        <div class="apply-preview-head">
+          <span>申请内容预览</span>
+          <span class="apply-preview-badge">代码块</span>
+        </div>
+        <pre class="apply-code apply-code--preview" id="link-code"></pre>
+        <div class="apply-actions">
+          <button type="button" class="apply-btn apply-btn--ghost" id="link-copy-btn"
+            >复制</button
+          >
+          <button
+            type="button"
+            class="apply-btn apply-btn--accent"
+            id="link-insert-btn"
+            disabled
+            title="评论区加载后可用">填入评论区</button
+          >
+        </div>
+        <p class="apply-hint" id="link-insert-hint" role="status" aria-live="polite"></p>
+      </div>
+    </section>
 
-        // 取当前激活评论引擎的输入框（双引擎都在 DOM 里，只有 .is-active 的那个可见）
-        // Twikoo → .tk-textarea 内的 textarea（2.x）/ .el-textarea textarea（1.7）
-        // Waline → 模板自带的 #wl-edit textarea
-        function getTextarea() {
-          var active = document.querySelector('#comment-block .comment-driver.is-active')
-          if (!active) return null
-          // Twikoo 的 #twikoo 节点会被 Vue 2 的 $mount 替换掉，用 data-engine 壳判定更可靠
-          if (active.getAttribute('data-engine') === 'waline') {
-            return active.querySelector('#wl-edit')
-          }
-          // ⚠️ Twikoo 2.x 已移除 Element UI：textarea 变成
-          // <div class="tk-input tk-textarea"><textarea class="tk-input__inner tk-textarea__inner">
-          // 旧的 .el-textarea 在 2.0.17 里不存在（死选择器 → 「一键导入模板」永远不启用）。
-          // 三个选择器按新→旧排列，同时兼容 2.x 与 1.7。
-          return (
-            active.querySelector('.tk-textarea textarea') ||
-            active.querySelector('.tk-textarea .tk-input__inner') ||
-            active.querySelector('.el-textarea textarea')
-          )
-        }
-
-        function tryEnableButton() {
-          if (getTextarea()) {
-            btn.disabled = false
-            return true
-          }
-          return false
-        }
-
-        // MutationObserver 监听整个评论区块：输入框由用户当前选择的引擎异步注入
-        // （懒加载下可能先渲染的是 Twikoo、切到 Waline 后才出现，故不只监听 #twikoo）
-        var observer = new MutationObserver(function () {
-          if (tryEnableButton()) {
-            observer.disconnect()
-          }
-        })
-
-        var commentEl =
-          document.getElementById('comment-block') || document.getElementById('twikoo')
-        if (commentEl) {
-          observer.observe(commentEl, { childList: true, subtree: true })
-        }
-
-        // 如果已经加载完成，直接启用
-        tryEnableButton()
-
-        // 兜底：轮询 5 秒（防止 MutationObserver 错过）
-        var fallbackTimer = 0
-        var fallback = setInterval(function () {
-          if (tryEnableButton() || ++fallbackTimer > 10) {
-            clearInterval(fallback)
-          }
-        }, 500)
-
-        btn.addEventListener('click', function () {
-          var ta = getTextarea()
-          if (!ta) return
-
-          ta.value = template
-          ta.dispatchEvent(new Event('input', { bubbles: true }))
-          ta.dispatchEvent(new Event('change', { bubbles: true }))
-          ta.focus()
-        })
-      })()
-    </script>
-
-    <!-- 评论区 -->
-    <div class="rounded-2xl border border-primary/20 bg-secondary/30 p-6 backdrop-blur-sm">
-      <h2 class="mb-3 text-lg font-bold">提交申请</h2>
-      <p class="mb-4 text-sm text-secondary">
+    <!-- Comments -->
+    <section class="apply-card apply-comments">
+      <div class="apply-card-head">
+        <h2 class="apply-card-title">提交申请</h2>
+      </div>
+      <p class="apply-card-desc">
         提交后我会尽快查看。若信息不完整或暂未满足要求，我会在评论区说明原因。
       </p>
       <Comments bare />
-    </div>
+    </section>
   </div>
 </PageLayout>
+
+<script is:inline>
+  ;(function () {
+    var input = document.getElementById('link-input')
+    if (!input) return
+
+    var preview = document.getElementById('link-preview')
+    var codeEl = document.getElementById('link-code')
+    var copyBtn = document.getElementById('link-copy-btn')
+    var insertBtn = document.getElementById('link-insert-btn')
+    var hint = document.getElementById('link-hint')
+    var insertHint = document.getElementById('link-insert-hint')
+    var siteCopyBtn = document.getElementById('copy-site-info-btn')
+
+    var ALIAS_EN =
+      'name|title|sitename|site_name|site-name|site|website|url|link|homepage|address|avatar|icon|logo|head|image|img|desc|descr|description|bio|intro|slogan|info|author|nick|nickname'
+    var ALIAS_ZH =
+      '名称|站点名称|网站名称|博客名称|站名|站点名|网站名|博客名|名字|标题|链接|站点链接|网站链接|博客链接|网址|地址|网站地址|博客地址|头像|头像地址|头像链接|图标|图片|站标|描述|站点描述|网站描述|博客描述|简介|站点介绍|网站介绍|介绍|说明|签名|格言|一句话|博主|作者|昵称'
+    var ALIAS = '(?:' + ALIAS_ZH + '|' + ALIAS_EN + ')'
+
+    var parsed = { name: '', url: '', avatar: '', desc: '' }
+
+    function fieldOf(key) {
+      var raw = String(key || '').trim().toLowerCase()
+      var k = raw.replace(/[\s_\-]/g, '')
+      if (
+        k === 'name' ||
+        k === 'title' ||
+        k === 'sitename' ||
+        k === 'site' ||
+        k === 'website' ||
+        k === 'blogname' ||
+        k === 'author' ||
+        k === 'nick' ||
+        k === 'nickname' ||
+        k === '博主' ||
+        k === '作者' ||
+        k === '昵称' ||
+        k === '名称' ||
+        k === '名字' ||
+        k === '站名' ||
+        k === '站点名' ||
+        k === '标题' ||
+        k === '博客名称' ||
+        k === '博客名' ||
+        k === '网站名称' ||
+        k === '网站名' ||
+        k === '站点名称'
+      )
+        return 'name'
+      if (
+        k === 'url' ||
+        k === 'link' ||
+        k === 'siteurl' ||
+        k === 'homepage' ||
+        k === 'address' ||
+        k === 'home' ||
+        k === '链接' ||
+        k === '网址' ||
+        k === '地址' ||
+        k === '网站' ||
+        k === '站点' ||
+        k === '网站地址' ||
+        k === '博客地址' ||
+        k === '站点链接' ||
+        k === '网站链接' ||
+        k === '博客链接'
+      )
+        return 'url'
+      if (
+        k === 'avatar' ||
+        k === 'icon' ||
+        k === 'logo' ||
+        k === 'head' ||
+        k === 'image' ||
+        k === 'img' ||
+        k === '头像' ||
+        k === '头像地址' ||
+        k === '头像链接' ||
+        k === '图标' ||
+        k === '图片' ||
+        k === '站标'
+      )
+        return 'avatar'
+      if (
+        k === 'desc' ||
+        k === 'descr' ||
+        k === 'description' ||
+        k === 'bio' ||
+        k === 'intro' ||
+        k === 'slogan' ||
+        k === 'info' ||
+        k === 'summary' ||
+        k === '描述' ||
+        k === '简介' ||
+        k === '介绍' ||
+        k === '说明' ||
+        k === '签名' ||
+        k === '格言' ||
+        k === '一句话' ||
+        k === '站点描述' ||
+        k === '网站描述' ||
+        k === '博客描述' ||
+        k === '站点介绍' ||
+        k === '网站介绍'
+      )
+        return 'desc'
+      return null
+    }
+
+    function cleanVal(v) {
+      var s = String(v == null ? '' : v).trim()
+      s = s.replace(/^```[\w-]*\s*/, '').replace(/\s*```$/, '')
+      s = s.replace(/[,，;；}\]°]+$/, '').trim()
+      while (
+        s.length >= 2 &&
+        ((s[0] === '"' && s[s.length - 1] === '"') ||
+          (s[0] === "'" && s[s.length - 1] === "'") ||
+          (s[0] === '“' && s[s.length - 1] === '”') ||
+          (s[0] === '‘' && s[s.length - 1] === '’') ||
+          (s[0] === '`' && s[s.length - 1] === '`'))
+      ) {
+        s = s.slice(1, -1).trim()
+      }
+      s = s.replace(/[,，;；}\]°]+$/, '').trim()
+      return s
+    }
+
+    function normalizeUrlString(raw) {
+      var s = cleanVal(raw).trim()
+      if (!s) return ''
+      if (!/^https?:\/\//i.test(s)) {
+        if (/^\/\//.test(s)) s = 'https:' + s
+        else if (/^[\w.-]+\.[a-z]{2,}(?:[\/?#]|$)/i.test(s)) s = 'https://' + s
+        else return ''
+      }
+      try {
+        var u = new URL(s)
+        if (!u.hostname || u.hostname.indexOf('.') === -1) return ''
+        return u.href.replace(/\/+$/, '')
+      } catch (e) {
+        return ''
+      }
+    }
+
+    function assign(field, value) {
+      if (!field || !value) return
+      var v = cleanVal(value)
+      if (!v) return
+      if (!parsed[field]) parsed[field] = v
+    }
+
+    function countKeys(str) {
+      var re = new RegExp(
+        "(?:^|[\\s,，;；|{（(])[\"'“]?(" + ALIAS + ")[\"'”]?\\s*[:：=]",
+        'gi'
+      )
+      var n = 0
+      var m
+      while ((m = re.exec(str))) {
+        n++
+        if (re.lastIndex === m.index) re.lastIndex++
+      }
+      return n
+    }
+
+    function splitSegments(str) {
+      var re = new RegExp(
+        "[,，;；|]\\s*(?=[\"'“]?" + ALIAS + "[\"'”]?\\s*[:：=])|\\s+(?=[\"'“]?" + ALIAS + "[\"'”]?\\s*[:：=])",
+        'gi'
+      )
+      return str.split(re)
+    }
+
+    function extractInlinePairs(str) {
+      var matched = false
+      splitSegments(str).forEach(function (part) {
+        var p = part.trim()
+        if (!p) return
+        var m = p.match(/^["'`]?([^:"'`:=]{1,28})["'`]?\s*[:：=]\s*([\s\S]+)$/)
+        if (!m) return
+        var k = m[1].trim()
+        if (/^https?$/i.test(k)) return
+        var f = fieldOf(k)
+        if (!f) return
+        assign(f, m[2])
+        matched = true
+      })
+      return matched
+    }
+
+    function parseText(raw) {
+      parsed = { name: '', url: '', avatar: '', desc: '' }
+      if (!raw || !raw.trim()) return parsed
+      var text = raw
+        .replace(/\r\n?/g, '\n')
+        .replace(/：/g, ':')
+        .replace(/＝/g, '=')
+        .trim()
+
+      // 1) JSON / 类 JSON 对象
+      var jsonCandidate = text
+        .replace(/^```[\w-]*\s*\n?/, '')
+        .replace(/\n?```\s*$/, '')
+        .trim()
+      if (jsonCandidate[0] === '{' && jsonCandidate[jsonCandidate.length - 1] === '}') {
+        var obj = null
+        try {
+          obj = JSON.parse(jsonCandidate)
+        } catch (e) {}
+        if (!obj) {
+          try {
+            var fixed = jsonCandidate
+              .replace(/([{,]\s*)([A-Za-z_][\w-]*)(\s*:)/g, '$1"$2"$3')
+              .replace(/(:\s*)'([^'\n]*)'/g, function (_, a, b) {
+                return a + JSON.stringify(b)
+              })
+              .replace(/'(.*?)'(?=\s*[,}])/g, function (_, b) {
+                return JSON.stringify(b)
+              })
+            obj = JSON.parse(fixed)
+          } catch (e) {}
+        }
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+          Object.keys(obj).forEach(function (k) {
+            var f = fieldOf(k)
+            if (f) assign(f, obj[k])
+          })
+        }
+      }
+
+      // 2) markdown 链接 [name](url)
+      var mdRe = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g
+      var mdMatch
+      while ((mdMatch = mdRe.exec(text))) {
+        assign('url', mdMatch[2])
+        assign('name', mdMatch[1])
+      }
+
+      // 3) 逐行键值
+      var lines = text.split('\n')
+      var leftovers = []
+      lines.forEach(function (line) {
+        var l = line.trim()
+        if (!l) return
+        if (/^[`{}[\],;]+$/.test(l)) return
+        l = l.replace(/^[-*•·]\s+/, '').replace(/^["'“]+|["'”]+$/g, '')
+        if (/^https?:\/\/\S+$/.test(l)) {
+          leftovers.push(l)
+          return
+        }
+        var mdLine = l.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)/)
+        if (mdLine) {
+          assign('url', mdLine[2])
+          assign('name', mdLine[1])
+          return
+        }
+        if (countKeys(l) > 1) {
+          if (extractInlinePairs(l)) return
+        }
+        var m =
+          l.match(/^["'`]?([^:"'`:=]{1,28})["'`]?\s*[:：=]\s*([\s\S]+)$/) ||
+          l.match(/^["'`]?([^:"'`=]{1,28})["'`]?\s*=\s*([\s\S]+)$/)
+        if (m) {
+          var k = m[1].trim()
+          if (/^https?$/i.test(k)) {
+            leftovers.push(l)
+            return
+          }
+          var f = fieldOf(k)
+          if (f) {
+            assign(f, m[2])
+            return
+          }
+        }
+        leftovers.push(l)
+      })
+
+      // 4) 表格 / 分隔符回退（name | url | avatar | desc）
+      if (!parsed.url && /[|,，;；\t]/.test(text) && /https?:\/\//i.test(text)) {
+        var tableLine = lines.find(function (l) {
+          return /[|｜,，;；\t]/.test(l) && /https?:\/\//i.test(l)
+        })
+        if (tableLine) {
+          var cells = tableLine.split(/[|｜,，;；\t]/).map(cleanVal).filter(Boolean)
+          var urls = cells.filter(function (c) {
+            return /^https?:\/\//i.test(c)
+          })
+          var nonUrls = cells.filter(function (c) {
+            return !/^https?:\/\//i.test(c)
+          })
+          if (urls[0]) assign('url', urls[0])
+          var avatarUrl = urls.find(function (u) {
+            return (
+              u !== parsed.url &&
+              /(avatar|icon|logo|head|img|image|\.(png|jpe?g|webp|gif|svg)(\?|$))/i.test(u)
+            )
+          })
+          if (avatarUrl) assign('avatar', avatarUrl)
+          if (nonUrls[0]) assign('name', nonUrls[0])
+          if (nonUrls.length > 1) assign('desc', nonUrls[nonUrls.length - 1])
+        }
+      }
+
+      // 5) 全局 URL / 裸域名提取
+      var allUrls = text.match(/https?:\/\/[^\s"'<>，。；、）)】\]]+/gi) || []
+      allUrls = allUrls.map(function (u) {
+        return u.replace(/[.,;:!?，。；：)）]+$/, '')
+      })
+      if (!parsed.url) {
+        var candidate =
+          allUrls.find(function (u) {
+            return !/(avatar|icon|logo|favicon)/i.test(u)
+          }) || allUrls[0]
+        if (candidate) assign('url', candidate)
+      }
+      if (!parsed.avatar) {
+        var av = allUrls.find(function (u) {
+          return u !== parsed.url
+        })
+        if (av) assign('avatar', av)
+      }
+      if (!parsed.url) {
+        var bare = text.match(/(?:^|[\s(（:：=])((?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s)）]*)?)/i)
+        if (bare && !/^[\w.-]+@/.test(bare[1])) assign('url', bare[1])
+      }
+
+      // 6) 兜底：名字、头像、描述
+      if (!parsed.name && parsed.url) {
+        try {
+          var host = new URL(parsed.url).hostname.replace(/^www\./i, '')
+          assign('name', host)
+        } catch (e) {}
+      }
+      if (!parsed.avatar && parsed.url) {
+        try {
+          parsed.avatar = new URL(parsed.url).origin + '/favicon.ico'
+        } catch (e) {}
+      }
+      if (!parsed.desc) {
+        var cand = leftovers.find(function (l) {
+          return (
+            l &&
+            !/https?:\/\//i.test(l) &&
+            l.length > 1 &&
+            l.length < 120 &&
+            l.indexOf('{') === -1 &&
+            l.indexOf('}') === -1
+          )
+        })
+        if (cand) assign('desc', cand)
+      }
+
+      parsed.url = normalizeUrlString(parsed.url)
+      parsed.avatar = normalizeUrlString(parsed.avatar)
+      return parsed
+    }
+
+    function quote(v) {
+      return String(v == null ? '' : v).replace(/['\\\n\r]/g, function (c) {
+        return { "'": "\\'", '\\': '\\\\', '\n': ' ', '\r': '' }[c] || c
+      })
+    }
+
+    function buildCode() {
+      var lines = [
+        'Hi~ 我已添加贵站友链，申请互换友链：',
+        '```',
+        '{',
+        "  name: '" + quote(parsed.name) + "',",
+        "  url: '" + quote(parsed.url) + "',",
+        "  avatar: '" + quote(parsed.avatar) + "',",
+        "  desc: '" + quote(parsed.desc) + "',",
+        '}',
+        '```',
+      ]
+      return lines.join('\n')
+    }
+
+    function refresh() {
+      if (!preview) return
+      if (!parsed.url) {
+        preview.hidden = true
+        return
+      }
+      if (codeEl) codeEl.textContent = buildCode()
+      preview.hidden = false
+    }
+
+    function describe() {
+      if (!parsed.url) {
+        return input.value.trim() ? '还没识别到站点链接，检查一下内容再试试' : ''
+      }
+      var got = []
+      if (parsed.name) got.push('名称')
+      if (parsed.url) got.push('链接')
+      if (parsed.avatar) got.push('头像')
+      if (parsed.desc) got.push('描述')
+      return '已识别：' + got.join(' / ')
+    }
+
+    var parseTimer = null
+    function scheduleParse() {
+      if (parseTimer) clearTimeout(parseTimer)
+      parseTimer = setTimeout(function () {
+        parseText(input.value)
+        if (hint) hint.textContent = describe()
+        refresh()
+      }, 120)
+    }
+
+    input.addEventListener('input', scheduleParse)
+    input.addEventListener('paste', function () {
+      setTimeout(scheduleParse, 0)
+    })
+
+    function getTextarea() {
+      var active = document.querySelector('#comment-block .comment-driver.is-active')
+      if (!active) return null
+      if (active.getAttribute('data-engine') === 'waline') {
+        return active.querySelector('#wl-edit')
+      }
+      return (
+        active.querySelector('.tk-textarea textarea') ||
+        active.querySelector('.tk-textarea .tk-input__inner') ||
+        active.querySelector('.el-textarea textarea')
+      )
+    }
+
+    function updateInsertBtn() {
+      if (!insertBtn) return
+      insertBtn.disabled = !getTextarea()
+    }
+
+    var observer = new MutationObserver(updateInsertBtn)
+    var commentEl = document.getElementById('comment-block')
+    if (commentEl) observer.observe(commentEl, { childList: true, subtree: true })
+    updateInsertBtn()
+    var pollCount = 0
+    var poll = setInterval(function () {
+      updateInsertBtn()
+      if (!insertBtn || !insertBtn.disabled || ++pollCount > 20) clearInterval(poll)
+    }, 500)
+
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text)
+          return true
+        } catch (e) {
+          return false
+        }
+      }
+      return false
+    }
+
+    function flash(el, text) {
+      if (!el) return
+      el.textContent = text
+      clearTimeout(el._t)
+      el._t = setTimeout(function () {
+        el.textContent = ''
+      }, 2400)
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        copyText(buildCode()).then(function (ok) {
+          flash(insertHint, ok ? '已复制到剪贴板' : '复制失败，请手动选中复制')
+        })
+      })
+    }
+
+    if (siteCopyBtn) {
+      siteCopyBtn.addEventListener('click', function () {
+        var block = document.getElementById('site-info-block')
+        if (!block) return
+        copyText(block.textContent || '').then(function (ok) {
+          siteCopyBtn.textContent = ok ? '已复制' : '复制失败'
+          setTimeout(function () {
+            siteCopyBtn.textContent = '复制信息'
+          }, 1800)
+        })
+      })
+    }
+
+    if (insertBtn) {
+      insertBtn.addEventListener('click', function () {
+        var ta = getTextarea()
+        if (!ta) {
+          updateInsertBtn()
+          flash(insertHint, '评论区还没加载好，稍等一下')
+          return
+        }
+        if (!parsed.url) {
+          flash(insertHint, '先粘贴一段包含站点链接的信息')
+          return
+        }
+        var block = buildCode()
+        var cur = (ta.value || '').trim()
+        if (!cur || cur.indexOf('```') !== -1 || cur.indexOf('name:') !== -1) {
+          ta.value = block
+        } else {
+          ta.value = cur + '\n\n' + block
+        }
+        ta.dispatchEvent(new Event('input', { bubbles: true }))
+        ta.dispatchEvent(new Event('change', { bubbles: true }))
+        ta.focus()
+        flash(insertHint, '已填入评论区，补充好信息后发送即可')
+        var commentBlock = document.getElementById('comment-block')
+        if (commentBlock && commentBlock.scrollIntoView) {
+          commentBlock.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      })
+    }
+  })()
+</script>
+
+<style>
+  .apply-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .apply-head {
+    padding: 0.5rem 0 0.25rem;
+    text-align: center;
+  }
+
+  .apply-eyebrow {
+    margin: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    color: rgb(var(--color-accent));
+    opacity: 0.85;
+  }
+
+  .apply-title {
+    margin: 0.4rem 0 0;
+    font-size: clamp(1.9rem, 4.5vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: rgb(var(--color-text-primary));
+  }
+
+  .apply-sub {
+    margin: 0.6rem 0 0;
+    color: rgb(var(--color-text-secondary));
+    font-size: 0.95rem;
+  }
+
+  .apply-head-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .apply-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    line-height: 1;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      transform 0.14s cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 0.18s ease-out,
+      color 0.18s ease-out,
+      box-shadow 0.18s ease-out;
+  }
+
+  .apply-btn:active {
+    transform: scale(0.95);
+  }
+
+  .apply-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .apply-btn:focus-visible,
+  .apply-textarea:focus-visible,
+  .apply-mini-btn:focus-visible {
+    outline: 2px solid rgb(var(--color-accent) / 0.55);
+    outline-offset: 2px;
+  }
+
+  .apply-btn--ghost {
+    color: rgb(var(--color-text-secondary));
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 32%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 0 0 1px color-mix(in srgb, rgb(var(--color-border-primary)) 45%, transparent);
+  }
+
+  .apply-btn--accent {
+    color: rgb(var(--color-accent));
+    background: rgb(var(--color-accent) / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 0 0 1px rgb(var(--color-accent) / 0.3);
+  }
+
+  .apply-btn--accent-short {
+    flex: none;
+    height: 2.5rem;
+    padding: 0 1.1rem;
+    color: rgb(var(--color-accent));
+    background: rgb(var(--color-accent) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--color-accent) / 0.3);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .apply-btn--ghost:hover {
+      color: rgb(var(--color-accent));
+      background: rgb(var(--color-accent) / 0.08);
+    }
+
+    .apply-btn--accent:hover,
+    .apply-btn--accent-short:hover {
+      background: rgb(var(--color-accent) / 0.2);
+    }
+  }
+
+  .apply-steps {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .apply-steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .apply-step {
+    position: relative;
+    padding: 1.1rem 1.15rem;
+    border-radius: 1.1rem;
+    border: 1px solid color-mix(in srgb, rgb(var(--color-border-primary)) 50%, transparent);
+    background: color-mix(in srgb, rgb(var(--color-bg-secondary)) 30%, transparent);
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .apply-step-no {
+    display: inline-block;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: rgb(var(--color-accent));
+    opacity: 0.9;
+  }
+
+  .apply-step-title {
+    margin: 0.35rem 0 0.3rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: rgb(var(--color-text-primary));
+  }
+
+  .apply-step-desc {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: rgb(var(--color-text-secondary));
+  }
+
+  .apply-card {
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in srgb, rgb(var(--color-border-primary)) 55%, transparent);
+    background: color-mix(in srgb, rgb(var(--color-bg-secondary)) 34%, transparent);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 12px 30px -22px rgba(0, 0, 0, 0.3);
+  }
+
+  html[data-theme='dark'] .apply-card,
+  html[data-theme='dark'] .apply-step {
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 30%, transparent);
+  }
+
+  .apply-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .apply-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: rgb(var(--color-text-primary));
+  }
+
+  .apply-card-note {
+    font-size: 0.7rem;
+    color: rgb(var(--color-text-secondary) / 0.7);
+  }
+
+  .apply-card-desc {
+    margin: 0 0 0.9rem;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    color: rgb(var(--color-text-secondary));
+  }
+
+  .apply-mini-btn {
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    border: 0;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: rgb(var(--color-text-secondary));
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 34%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--color-border-primary)) 45%, transparent);
+    transition:
+      color 0.18s ease-out,
+      background-color 0.18s ease-out,
+      transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .apply-mini-btn:active {
+    transform: scale(0.95);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .apply-mini-btn:hover {
+      color: rgb(var(--color-accent));
+      background: rgb(var(--color-accent) / 0.1);
+    }
+  }
+
+  .apply-code {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    border-radius: 0.85rem;
+    border: 1px solid color-mix(in srgb, rgb(var(--color-border-primary)) 40%, transparent);
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 42%, transparent);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: rgb(var(--color-text-secondary));
+    white-space: pre;
+  }
+
+  html[data-theme='dark'] .apply-code {
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 55%, transparent);
+  }
+
+  .apply-req {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  @media (min-width: 768px) {
+    .apply-req {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem 1.25rem;
+    }
+  }
+
+  .apply-req-item {
+    display: flex;
+    gap: 0.55rem;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: rgb(var(--color-text-secondary));
+  }
+
+  .apply-req-item strong {
+    color: rgb(var(--color-text-primary));
+    font-weight: 600;
+    margin-right: 0.35rem;
+  }
+
+  .apply-req-dot {
+    flex: none;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-top: 0.45rem;
+    border-radius: 999px;
+    background: rgb(var(--color-accent));
+    box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.14);
+  }
+
+  .apply-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: rgb(var(--color-text-secondary));
+  }
+
+  .apply-textarea {
+    display: block;
+    width: 100%;
+    min-height: 6.5rem;
+    padding: 0.75rem 0.95rem;
+    border-radius: 0.85rem;
+    border: 1px solid color-mix(in srgb, rgb(var(--color-border-primary)) 55%, transparent);
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 38%, transparent);
+    color: rgb(var(--color-text-primary));
+    font-family: inherit;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    resize: vertical;
+    transition:
+      border-color 0.18s ease-out,
+      background-color 0.18s ease-out;
+  }
+
+  .apply-textarea::placeholder {
+    color: rgb(var(--color-text-secondary) / 0.55);
+  }
+
+  .apply-textarea:focus {
+    outline: none;
+    border-color: rgb(var(--color-accent) / 55%);
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 55%, transparent);
+  }
+
+  .apply-hint {
+    min-height: 1.1rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.72rem;
+    color: rgb(var(--color-text-secondary) / 0.8);
+  }
+
+  .apply-preview {
+    margin-top: 0.95rem;
+    padding: 0.85rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, rgb(var(--color-accent)) 22%, transparent);
+    background: color-mix(in srgb, rgb(var(--color-accent)) 4%, transparent);
+  }
+
+  .apply-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgb(var(--color-text-secondary));
+  }
+
+  .apply-preview-badge {
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    color: rgb(var(--color-accent));
+    background: rgb(var(--color-accent) / 0.1);
+  }
+
+  .apply-code--preview {
+    font-size: 0.74rem;
+    background: color-mix(in srgb, rgb(var(--color-bg-primary)) 50%, transparent);
+  }
+
+  .apply-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  .apply-comments {
+    scroll-margin-top: 5rem;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .apply-card,
+    .apply-step {
+      background: rgb(var(--color-bg-secondary));
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .apply-btn,
+    .apply-mini-btn {
+      transition: none;
+    }
+
+    .apply-btn:active,
+    .apply-mini-btn:active {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .apply-card {
+      padding: 1.15rem;
+    }
+  }
+</style>

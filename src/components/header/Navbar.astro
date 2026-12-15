@@ -883,14 +883,68 @@ function isGroupActive(items: NavLink[]): boolean {
     var header = document.getElementById('site-navbar')
     if (!header) return
 
+    // ---------- 当前页高亮同步 ----------
+    // Swup 只替换 <main>，导航栏在容器外不会重建 → 构建期写死的 nav-active 会停留在初始页。
+    // 这里按当前 pathname 用「最长前缀匹配」重算：/links/apply 只点亮 /links/apply，不再连 /links 一起点亮。
+    function normalizePath(p) {
+      if (!p) return '/'
+      var clean = String(p).replace(/\/+$/, '')
+      return clean || '/'
+    }
+    function isExternalHref(href) {
+      return /^(https?:)?\/\//.test(href) || /^(mailto:|tel:|#)/.test(href)
+    }
+    function syncActive() {
+      var path = normalizePath(location.pathname)
+      var links = document.querySelectorAll(
+        '#site-navbar .navbar__link[href], #site-navbar .navbar__dropdown-link[href], #navbar-drawer .navbar__drawer-link[href]',
+      )
+      var best = ''
+      links.forEach(function (a) {
+        var href = a.getAttribute('href')
+        if (!href || isExternalHref(href)) return
+        var norm = normalizePath(href)
+        var hit = norm === '/' ? path === '/' : path === norm || path.indexOf(norm + '/') === 0
+        if (hit && norm.length > best.length) best = norm
+      })
+      links.forEach(function (a) {
+        var href = a.getAttribute('href')
+        var active = !!href && !isExternalHref(href) && best !== '' && normalizePath(href) === best
+        a.classList.toggle('nav-active', active)
+        if (active) a.setAttribute('aria-current', 'page')
+        else a.removeAttribute('aria-current')
+      })
+      // 桌面分组触发器：有子项处于当前页时点亮
+      document.querySelectorAll('#site-navbar .navbar__trigger').forEach(function (btn) {
+        var item = btn.closest('.navbar__item')
+        var sub = item ? item.querySelector('.navbar__dropdown-link.nav-active') : null
+        btn.classList.toggle('nav-active', !!sub)
+      })
+      // 移动抽屉：当前页所在分组自动展开，其余收起
+      document.querySelectorAll('#navbar-drawer .navbar__drawer-group').forEach(function (details) {
+        var open = !!details.querySelector('.navbar__drawer-link.nav-active')
+        if (open) details.setAttribute('open', '')
+        else details.removeAttribute('open')
+      })
+    }
+    syncActive()
+    document.addEventListener('swup:page:view', syncActive)
+    document.addEventListener('astro:page-load', syncActive)
+    window.addEventListener('popstate', syncActive)
+
     // ---------- 滚动状态 ----------
     var THRESHOLD = 15
     var ticking = false
+    var scrolledState = null
     function update() {
       if (ticking) return
       ticking = true
       requestAnimationFrame(function () {
-        header.classList.toggle('is-scrolled', window.scrollY > THRESHOLD)
+        var next = window.scrollY > THRESHOLD
+        if (next !== scrolledState) {
+          scrolledState = next
+          header.classList.toggle('is-scrolled', next)
+        }
         ticking = false
       })
     }
@@ -1126,19 +1180,45 @@ function isGroupActive(items: NavLink[]): boolean {
       if (reduceMotion()) return
       ac.abort()
       ac = new AbortController()
+      var states = []
       document.querySelectorAll(TRACK).forEach(function (track) {
         var state = makeState(track)
-        if (state) bindTrack(state, ac.signal)
+        if (state) {
+          bindTrack(state, ac.signal)
+          states.push(state)
+        }
       })
-      // Swup 切页后重扫（Navbar 在 main 之外不会重建，这里仅为健壮性兑底；
-      // abort 后重新赋 ac，保证旧监听器真正被撤销）
+      // Swup 切页后重扫：Navbar 在 main 之外不会重建，但旧 state 的 class 会留在 DOM 上
+      // （rescan 后新的 state.visible 还是 false，pointerleave 里 hide() 直接 return，
+      // 旧药丸就永久卡在页面上）。所以重绑前必须把药丸 DOM 复位。
       var rescan = function () {
         ac.abort()
         ac = new AbortController()
+        document.querySelectorAll(PILL).forEach(function (pill) {
+          pill.classList.remove('is-active')
+          pill.style.transform = ''
+          pill.style.width = ''
+          pill.style.height = ''
+        })
+        states = []
         document.querySelectorAll(TRACK).forEach(function (track) {
           var s = makeState(track)
-          if (s) bindTrack(s, ac.signal)
+          if (s) {
+            bindTrack(s, ac.signal)
+            states.push(s)
+          }
         })
+        // 切页时鼠标仍停在导航项上：立即恢复药丸，不必等下一次移动
+        var hovered = document.querySelector(ITEM + ':hover')
+        if (hovered) {
+          var track = hovered.closest(TRACK)
+          for (var i = 0; i < states.length; i++) {
+            if (states[i].container === track) {
+              show(states[i], hovered)
+              break
+            }
+          }
+        }
       }
       document.addEventListener('swup:page:view', rescan)
       document.addEventListener('astro:page-load', rescan)

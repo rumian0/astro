@@ -12,6 +12,7 @@ import { ModalStack } from '@/components/ui/modal'
 import Analytics from '@vercel/analytics/astro'
 import SearchModal from '@/components/header/SearchModal.astro'
 import HomeCover from '@/components/hero/HomeCover.astro'
+import CursorRing from '@/components/CursorRing.astro'
 import { site } from '@/config.json'
 import '@/styles/global.css'
 
@@ -34,12 +35,14 @@ const { title, description, image } = Astro.props
     <PrintVersion />
     <script
       is:inline
+      data-swup-ignore-script
       async
       defer
       src="https://um.mingcy.cn/script.js"
       data-website-id="2dec6bd6-3aa9-49f5-a7ec-cb0c23c74f44"></script>
     <script
       is:inline
+      data-swup-ignore-script
       async
       defer
       src="https://cloud.umami.is/script.js"
@@ -56,16 +59,8 @@ const { title, description, image } = Astro.props
     <noscript>
       <link rel="stylesheet" href="/fclite/fclite.css" />
     </noscript>
-    <!-- Fancybox 图片灯箱样式（本地化，避免 CDN 被跟踪防护拦截）：异步，不阻塞首屏 -->
-    <link
-      rel="stylesheet"
-      href="/fancybox/fancybox.min.css"
-      media="print"
-      onload="this.setAttribute('media', 'all')"
-    />
-    <noscript>
-      <link rel="stylesheet" href="/fancybox/fancybox.min.css" />
-    </noscript>
+    <!-- Fancybox 样式与 JS 均由 Layout 内联脚本按需注入：只有页面存在灯箱触发源
+         （文章图 / 相册 / 实况）时才加载；无触发源的页面不下载这 ~220 KB -->
     <!-- Pagefind 搜索 UI 样式：异步加载，打开搜索模态框前早已下载完毕 -->
     <link
       rel="stylesheet"
@@ -76,10 +71,7 @@ const { title, description, image } = Astro.props
     <noscript>
       <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
     </noscript>
-    <!-- Pagefind UI JS：低优先级预取，SearchModal hover/点击注入 script 时命中缓存。
-         fetchpriority=low 不抢首屏带宽；163KB 首包从「点击后加载」变「页面加载后后台预取」，
-         用户点击搜索时 script 通常已就绪，首次打开从等待加载变成直接开。 -->
-    <link rel="preload" href="/pagefind/pagefind-ui.js" as="script" fetchpriority="low" />
+    <!-- Pagefind UI JS 不再全站 preload：SearchModal 内做 hover 预加载 + 空闲预加载 -->
   </head>
   <body>
     <!-- 全局壁纸背景：全站统一使用「随机文章头图」+ 高斯模糊 + 明暗遮罩，避免影响文字。
@@ -96,20 +88,23 @@ const { title, description, image } = Astro.props
     <!-- 全局悬浮：首页「推荐文章」胶囊（fixed 视口左下角，Swup 容器之外，切页不重建） -->
     <HomeCover />
 
+    <!-- 光标圆环：桌面跟随鼠标、移动端跟随手指（Swup 容器之外，切页不重建） -->
+    <CursorRing />
+
     <BackToTopFAB client:only="react" />
     <ToastContainer client:only="react" />
     <ModalStack client:only="react" />
     <Analytics />
-    <script is:inline>
+    <script is:inline data-swup-ignore-script>
       // Swup 切页前（main 内容替换前）通知 main 内所有 React island 释放
       // 定时器/rAF/观察器/监听器，防止旧实例泄漏导致页面切换卡顿
       document.addEventListener('swup:content:replace', () => {
         document.dispatchEvent(new CustomEvent('mcy:island-cleanup'))
       })
     </script>
-    <script is:inline>
+    <script is:inline data-swup-ignore-script>
       // 滚动时临时移除 backdrop-filter（毛玻璃是滚动重绘卡顿的主因），
-      // 滚动停止 120ms 后恢复玻璃效果；配合 body.is-scrolling 的 CSS 降级规则
+      // 滚动停止 260ms 后恢复玻璃效果；配合 body.is-scrolling 的 CSS 降级规则
       ;(function () {
         var ticking = false
         var timer = null
@@ -122,13 +117,13 @@ const { title, description, image } = Astro.props
             clearTimeout(timer)
             timer = setTimeout(function () {
               document.body.classList.remove('is-scrolling')
-            }, 120)
+            }, 260)
           })
         }
         window.addEventListener('scroll', onScroll, { passive: true })
       })()
     </script>
-    <script is:inline>
+    <script is:inline data-swup-ignore-script>
       // 相对日期：服务端已输出绝对日期（无 JS 也可读），这里把 10 天内的日期
       // 升级成「刚刚 / N 分钟前 / N 小时前 / N 天前」。
       // 原实现是每张卡片一个 React island（RelativeDate client:idle），
@@ -175,7 +170,7 @@ const { title, description, image } = Astro.props
         document.addEventListener('astro:page-load', run)
       })()
     </script>
-    <script is:inline>
+    <script is:inline data-swup-ignore-script>
       // 代码块复制按钮（委托到 document，Swup 切页后依然生效）
       document.addEventListener('click', function (e) {
         var btn = e.target.closest('.copy-code')
@@ -200,7 +195,7 @@ const { title, description, image } = Astro.props
           })
       })
     </script>
-    <script is:inline>
+    <script is:inline data-swup-ignore-script>
       // 朋友圈页（/links/fcircle）初始化：Swup 切页后 main 容器内的 inline 脚本不会重新执行，
       // 会导致插件区空白、友链状态卡"加载中"。故在此 body 级常驻脚本统一处理，
       // 页面首次加载与 Swup 切页后自动触发（插件加载 + 友链状态）。
@@ -340,7 +335,7 @@ const { title, description, image } = Astro.props
       })()
     </script>
     <!-- 评论系统驱动控制器：Twikoo / Waline 双引擎切换 -->
-    <script is:inline>
+    <script is:inline data-swup-ignore-script>
       // ────────────────────────────────────────────────
       // 为什么控制器放在 Layout（而不是评论组件里）：
       //   Swup 切页只替换 <main>、不重建 body，本脚本常驻单例；
@@ -733,17 +728,13 @@ const { title, description, image } = Astro.props
         })
       })()
     </script>
-    <!-- Fancybox 图片灯箱（本地化，避免 CDN 被跟踪防护拦截）
-         data-swup-ignore-script 不能省：@swup/astro 默认开启 SwupScriptsPlugin
-         （head:true + body:true），它在 content:replace 时用 querySelectorAll 扫【整个
-         document】的 script:not([data-swup-ignore-script])，把每个 <script> 克隆重建并
-         重新执行。不带这个属性时，Swup 每切一次页 Fancybox 都会被重定义成全新实例
-         （openers 清空、点击监听器丢失），而下面 initFancybox 的 +200ms 重绑可能先于
-         UMD 重加载完成 → 灯箱彻底失效，点击变成直跳图片直链 -->
-    <script is:inline src="/fancybox/fancybox.umd.min.js" data-swup-ignore-script></script>
-    <!-- 初始化脚本同样标记 ignore：它的监听器都挂在 document 上（Swup 永不替换），
-         首次加载时就已生效；不带标记会被 SwupScriptsPlugin 每切一次页克隆重跑一次，
-         astro:page-load 监听器无限累加（initFancybox 虽幂等，但调用次数随切页数增长） -->
+    <!-- Fancybox 初始化脚本：JS（/fancybox/fancybox.umd.min.js）与 CSS 由脚本按需注入——
+         只有页面里存在灯箱触发源（[data-fancybox] 或 img.article-image-fancybox）时才加载，
+         首页/归档/关于等无图页完全不下载这 ~220 KB。
+         在文章页/相册页：DOMContentLoaded 时立即 ensureFancybox 加载（与原来一样就绪），
+         加载完成前若用户已经点击触发源，capture 阶段拦截并在库就绪后重放该点击，保证「即时打开」。
+         data-swup-ignore-script 不能省：@swup/astro 默认开启 SwupScriptsPlugin，会克隆重建整
+         document 的 script，每切一页重跑。 -->
     <script is:inline data-swup-ignore-script>
       // Fancybox 初始化：全站统一图片预览 + 实况灯箱（DOM 解耦）
       // ----------------------------------------------------------------
@@ -752,6 +743,69 @@ const { title, description, image } = Astro.props
       // 实况项 <a> 带 data-pvt（本地 .pvt 包）或 data-motion（远端 Motion Photo 直链）
       // + data-html 空骨架；静态项无 data-html → 走默认 image 灯箱，零影响。
       ;(function () {
+        // ---- Fancybox 按需加载 ----
+        var FANCY_JS = '/fancybox/fancybox.umd.min.js'
+        var FANCY_CSS = '/fancybox/fancybox.min.css'
+        var fxLoading = false
+        var fxCssReady = false
+        var fxCallbacks = []
+        var fxBound = false
+        var fxReplaying = false
+
+        function hasFancySources() {
+          return !!document.querySelector(
+            '[data-fancybox], img.article-image-fancybox, [data-live-pvt], [data-live-motion]',
+          )
+        }
+        function flushFancy() {
+          if (typeof Fancybox === 'undefined' || !fxCssReady) return
+          var cbs = fxCallbacks
+          fxCallbacks = []
+          for (var i = 0; i < cbs.length; i++) {
+            try {
+              cbs[i]()
+            } catch (e) {}
+          }
+        }
+        function loadFancyCss() {
+          if (fxCssReady) return
+          if (document.querySelector('link[data-fancybox-css]')) return
+          var link = document.createElement('link')
+          link.rel = 'stylesheet'
+          link.href = FANCY_CSS
+          link.setAttribute('data-fancybox-css', '1')
+          link.addEventListener('load', function () {
+            fxCssReady = true
+            flushFancy()
+          })
+          link.addEventListener('error', function () {
+            fxCssReady = true
+            flushFancy()
+          })
+          document.head.appendChild(link)
+        }
+        function ensureFancybox(cb) {
+          if (cb) fxCallbacks.push(cb)
+          loadFancyCss()
+          if (typeof Fancybox !== 'undefined') {
+            flushFancy()
+            return
+          }
+          if (fxLoading) return
+          fxLoading = true
+          var s = document.createElement('script')
+          s.src = FANCY_JS
+          s.onload = function () {
+            fxLoading = false
+            flushFancy()
+          }
+          s.onerror = function () {
+            fxLoading = false
+            fxCallbacks = []
+          }
+          document.head.appendChild(s)
+        }
+
         // ---- .pvt 解包器（零依赖 ZIP 解析，与 HeoLivePhoto 内部算法一致）----
         var pvtCache = Object.create(null)
         function unpackPvt(url) {
@@ -1154,7 +1208,10 @@ const { title, description, image } = Astro.props
           // 两种触发源：相册/实况的 <a data-fancybox>（Astro 模板字面量写，保留连字符）
           // 与文章图的 <img class="article-image-fancybox">（rehype 只标 class，data-*
           // 会被 Astro 驼峰化）。两者都没有就直接返回。
-          if (!document.querySelector('[data-fancybox], img.article-image-fancybox')) return
+          if (!document.querySelector('[data-fancybox], img.article-image-fancybox')) {
+            fxBound = false
+            return
+          }
           try {
             Fancybox.unbind(document.body)
           } catch (e) {}
@@ -1208,22 +1265,72 @@ const { title, description, image } = Astro.props
               destroy: stopAll,
             },
           })
+          fxBound = true
         }
+        // 灯箱库/样式按需加载：只有当前页面有触发源时才拉取；无触发源的页面零请求
+        function bootFancybox(delay) {
+          if (!hasFancySources()) return
+          var run = function () {
+            if (delay) setTimeout(initFancybox, delay)
+            else initFancybox()
+          }
+          if (typeof Fancybox !== 'undefined' && fxCssReady) run()
+          else ensureFancybox(run)
+        }
+        // 加载中/重绑前点击触发源：拦截这次点击，库就绪后重放，保证即时打开
+        if (!window.__mcyFancyClickGuard) {
+          window.__mcyFancyClickGuard = true
+          document.addEventListener(
+            'click',
+            function (e) {
+              if (fxReplaying) return
+              var t = e.target instanceof Element ? e.target : null
+              if (!t) return
+              var trigger = t.closest('[data-fancybox], img.article-image-fancybox')
+              if (!trigger || trigger.closest('#comment-block')) return
+              if (fxBound && typeof Fancybox !== 'undefined') return
+              if (trigger.matches('a[href]')) e.preventDefault()
+              e.stopPropagation()
+              ensureFancybox(function () {
+                if (!fxBound) initFancybox()
+                fxReplaying = true
+                setTimeout(function () {
+                  try {
+                    trigger.click()
+                  } finally {
+                    fxReplaying = false
+                  }
+                }, 0)
+              })
+            },
+            true,
+          )
+        }
+        // Swup 换页后上一页的绑定已失效，等待重新 boot 前先标记为未绑定
+        ;['swup:before-swap', 'swup:content:replace', 'swup:page:view', 'astro:page-load'].forEach(
+          function (evt) {
+            document.addEventListener(evt, function () {
+              fxBound = false
+            })
+          },
+        )
         if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', initFancybox)
+          document.addEventListener('DOMContentLoaded', function () {
+            bootFancybox(0)
+          })
         } else {
-          initFancybox()
+          bootFancybox(0)
         }
         document.addEventListener('swup:page:view', function () {
-          setTimeout(initFancybox, 200)
+          bootFancybox(200)
         })
         document.addEventListener('astro:page-load', function () {
-          setTimeout(initFancybox, 200)
+          bootFancybox(200)
         })
       })()
     </script>
     <!-- LivePhoto 实况照片支持 -->
-    <script is:inline src="/livephoto/heolivephoto.js" defer></script>
+    <script is:inline src="/livephoto/heolivephoto.js" defer data-swup-ignore-script></script>
     <!-- HeoLivePhoto 自身只在 DOMContentLoaded 扫一次（但已打补丁去掉自动 scan），
          所以全靠这里按需懒加载：切页后对页内 [data-live-pvt] / [data-live-motion]
          项逐个 IntersectionObserver observe，滚进视口（rootMargin:0，不预取）才

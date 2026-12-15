@@ -1,4 +1,4 @@
-<!-- 分类总览：与 /tags 同款 archetype；卡片复用 .cloud-badge + .glow-border 玻璃质感 -->
+<!-- 分类总览：4 列卡片墙；卡片使用 .category-card 填充式玻璃（不再复用 .cloud-badge 徽章样式） -->
 ---
 import PageLayout from '@/layouts/PageLayout.astro'
 import Highlight from '@/components/Highlight.astro'
@@ -26,14 +26,9 @@ const totalPosts = allCategories.reduce((sum, cur) => sum + cur.count, 0)
         <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {allCategories.map((category) => (
             <li>
-              <a
-                href={`/categories/${category.slug}`}
-                class="cloud-badge group rounded-xl px-4 py-3.5 flex flex-col gap-2
-                  transition-all duration-300 ease-out hover:-translate-y-1 hover:glow-border
-                  focus-visible:outline-none focus-visible:glow-border"
-              >
+              <a href={`/categories/${category.slug}`} class="category-card group">
                 <div class="flex items-center justify-between gap-2">
-                  <i class="iconfont icon-folder text-lg text-accent opacity-70 transition-opacity group-hover:opacity-100" />
+                  <i class="iconfont icon-folder text-lg text-accent opacity-70 transition-opacity duration-200 group-hover:opacity-100" />
                   <span class="text-xs tabular-nums text-secondary">
                     {category.count}
                     <span class="opacity-70">篇</span>
@@ -41,13 +36,14 @@ const totalPosts = allCategories.reduce((sum, cur) => sum + cur.count, 0)
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span
-                    class="text-lg font-bold text-primary tracking-wide transition-colors group-hover:text-accent">
+                    class="text-lg font-bold text-primary tracking-wide transition-colors duration-200 group-hover:text-accent">
                     {category.name}
                   </span>
                   <i
                     class="iconfont icon-arrow-right text-sm text-secondary opacity-0 -translate-x-1
-                      transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0"
-                    aria-hidden="true" />
+                      transition-[opacity,transform] duration-150 group-hover:opacity-100 group-hover:translate-x-0"
+                    aria-hidden="true"
+                  />
                 </div>
               </a>
             </li>

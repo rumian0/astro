@@ -14,7 +14,7 @@ const buildDays = getDiffInDays(startTime)
   {buildDays < 0 ? 'Ops! 网站还没有发布' : `已经运行了 ${buildDays} 天`}
 </span>
 
-<script is:inline>
+<script is:inline data-swup-ignore-script>
   ;(function () {
     if (window.__mcyRunningDaysInit) return
     window.__mcyRunningDaysInit = true

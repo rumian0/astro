@@ -3,18 +3,26 @@ import type { CollectionEntry } from 'astro:content'
 import RelativeDate from './RelativeDate.astro'
 import ReadCount from './ReadCount.astro'
 import { getPostUrl } from '@/utils/content'
+import { optimizedCover } from '@/utils/optimizedCover'
 
 interface Props {
   entry: CollectionEntry<'posts'>
   index: number
 }
 
-const { entry } = Astro.props
+const { entry, index } = Astro.props
 const { remarkPluginFrontmatter } = await entry.render()
 const { title, date, summary, cover, category, sticky } = entry.data
+// 只给首屏前几张卡片做入场错峰（非等距节拍），后面的不参与编排
+const ENTER_DELAYS = [0, 60, 140, 240, 360]
+const enterClass = index < ENTER_DELAYS.length ? 'card-enter' : ''
+const enterStyle = index < ENTER_DELAYS.length ? `--card-enter-delay:${ENTER_DELAYS[index]}ms` : undefined
+// 首张封面即首屏 LCP：首卡 eager + high，其余 lazy；统一 async 解码
+const isLcp = index === 0
+const coverSrc = cover ? optimizedCover(cover) : ''
 ---
 
-<article class="group card-glass cursor-target">
+<article class={`group card-glass cursor-target ${enterClass}`} style={enterStyle}>
   <!-- 鼠标跟随径向高光（--mouse-x/--mouse-y 由 PostList 脚本注入） -->
   <div class="card-glow-effect" aria-hidden="true"></div>
   <a href={getPostUrl(entry)} class="flex flex-col">
@@ -22,10 +30,12 @@ const { title, date, summary, cover, category, sticky } = entry.data
       cover && (
         <div class="card-cover w-full overflow-hidden">
           <img
-            class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 will-change-transform select-none"
-            src={cover}
+            class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out select-none"
+            src={coverSrc}
             alt={title}
-            loading="lazy"
+            loading={isLcp ? 'eager' : 'lazy'}
+            fetchpriority={isLcp ? 'high' : undefined}
+            decoding="async"
           />
         </div>
       )
@@ -43,11 +53,11 @@ const { title, date, summary, cover, category, sticky } = entry.data
         }
         {sticky > 0 && <i class="text-red-500 iconfont icon-pushpin text-sm" title="置顶" />}
       </div>
-      <h3
+      <h2
         class="post-title text-lg sm:text-xl font-semibold tracking-tight leading-snug line-clamp-2"
       >
         {title}
-      </h3>
+      </h2>
       {
         summary && (
           <p class="post-summary text-sm text-secondary leading-relaxed line-clamp-2">{summary}</p>

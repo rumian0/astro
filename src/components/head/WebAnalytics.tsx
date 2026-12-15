@@ -25,7 +25,7 @@ function UmamiAnalytics({
 }) {
   const src = `${serverUrl || 'https://cloud.umami.is'}/script.js`
 
-  return <script defer src={src} data-website-id={websiteId} />
+  return <script defer data-swup-ignore-script src={src} data-website-id={websiteId} />
 }
 
 
@@ -36,8 +36,8 @@ function GoogleAnalytics({
 }) {
   return (
     <>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}></script>
-      <script dangerouslySetInnerHTML={{
+      <script async data-swup-ignore-script src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}></script>
+      <script data-swup-ignore-script dangerouslySetInnerHTML={{
         __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
@@ -56,7 +56,7 @@ function MicrosoftClarity({
 }) {
   return (
     <>
-      <script dangerouslySetInnerHTML={{
+      <script data-swup-ignore-script dangerouslySetInnerHTML={{
         __html: `(function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
             t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
